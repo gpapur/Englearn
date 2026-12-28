@@ -23,6 +23,10 @@ android/keystore.properties
 *.keystore
 *.pkcs12
 
+# Gerçek veritabanı yapılandırması — asla depoya eklenmez
+server/db.php
+**/englearn-config/db.php
+
 # Yerel önizleme
 .python-version
 __pycache__/
