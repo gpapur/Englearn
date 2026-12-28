@@ -1,0 +1,86 @@
+plugins {
+    id "com.android.application"
+}
+
+/*
+ * Yayın imzası şablonu
+ * --------------------
+ * Gizli anahtar, parola veya keystore dosyası bu depoya KONMAMALIDIR.
+ * Yerel yayın derlemesi için android/keystore.properties.example dosyasını
+ * kopyalayıp android/keystore.properties adıyla kaydedin ve kendi
+ * değerlerinizi yazın. keystore.properties ve *.jks / *.keystore
+ * .gitignore içindedir.
+ *
+ * Örnek keystore.properties içeriği (gerçek değer yazmayın, yerelde doldurun):
+ *   storeFile=../release.keystore
+ *   storePassword=YEREL_MAGAZA_PAROLASI
+ *   keyAlias=englearn
+ *   keyPassword=YEREL_ANAHTAR_PAROLASI
+ */
+
+def keystorePropertiesFile = rootProject.file("keystore.properties")
+def keystoreProperties = new Properties()
+def hasReleaseKeystore = keystorePropertiesFile.exists()
+if (hasReleaseKeystore) {
+    keystoreProperties.load(new FileInputStream(keystorePropertiesFile))
+}
+
+android {
+    namespace "com.gpapur.englearn"
+    compileSdk 35
+
+    defaultConfig {
+        applicationId "com.gpapur.englearn"
+        minSdk 24
+        targetSdk 35
+        versionCode 1
+        versionName "1.0.0"
+    }
+
+    signingConfigs {
+        release {
+            if (hasReleaseKeystore) {
+                storeFile rootProject.file(keystoreProperties["storeFile"])
+                storePassword keystoreProperties["storePassword"]
+                keyAlias keystoreProperties["keyAlias"]
+                keyPassword keystoreProperties["keyPassword"]
+            }
+        }
+    }
+
+    buildTypes {
+        debug {
+            debuggable true
+            minifyEnabled false
+        }
+        release {
+            debuggable false
+            minifyEnabled true
+            shrinkResources true
+            proguardFiles getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro"
+            if (hasReleaseKeystore) {
+                signingConfig signingConfigs.release
+            }
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+}
+
+dependencies {
+    implementation "androidx.appcompat:appcompat:1.7.0"
+    implementation "androidx.activity:activity:1.9.3"
+    implementation "androidx.webkit:webkit:1.12.1"
+
+    constraints {
+        implementation("org.jetbrains.kotlin:kotlin-stdlib-jdk7:1.8.22") {
+            because "kotlin-stdlib-jdk7 artık kotlin-stdlib içindedir"
+        }
+        implementation("org.jetbrains.kotlin:kotlin-stdlib-jdk8:1.8.22") {
+            because "kotlin-stdlib-jdk8 artık kotlin-stdlib içindedir"
+        }
+    }
+}
