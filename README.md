@@ -1,8 +1,8 @@
 # English Learn
 
-Türkçe konuşanlar için hazırlanmış, **çevrimdışı çalışan** A1 İngilizce öğrenme projesidir. Aynı ders içeriği hem sade bir web sitesinde hem de Android WebView uygulamasında kullanılır.
+Türkçe konuşanlar için hazırlanmış A1 İngilizce öğrenme projesidir. Aynı ders içeriği hem sade bir web sitesinde hem de Android WebView uygulamasında kullanılır.
 
-Hesap, sunucu, API anahtarı veya dış CDN yoktur. İlerleme yalnızca cihazdaki `localStorage` içinde tutulur.
+Dersler hesap olmadan da çalışır. İsteğe bağlı giriş/kayıt ile ilerleme PHP/MySQL API üzerinden eşitlenebilir. API anahtarı veya dış CDN yoktur. Çevrimdışı ilerleme cihazdaki `localStorage` içinde tutulur.
 
 ## Klasör yapısı
 
@@ -17,10 +17,16 @@ Hesap, sunucu, API anahtarı veya dış CDN yoktur. İlerleme yalnızca cihazdak
 │   ├── flashcards.html           # Kelime kartları ve telaffuz
 │   ├── exercises.html            # Ünite alıştırmaları
 │   ├── progress.html             # İlerleme takibi
+│   ├── account.html              # Giriş / kayıt
 │   ├── css/styles.css
-│   ├── js/                       # Güvenli DOM, depolama, ses, sayfa mantığı
+│   ├── js/                       # Güvenli DOM, depolama, ses, hesap, sayfa mantığı
 │   ├── data/units.js             # 5 ünite, kelimeler ve alıştırmalar
 │   └── assets/icons/             # Yerel SVG ikonlar
+├── server/                       # PHP/MySQL API (şifre içermez)
+│   ├── schema.sql
+│   ├── db.php.example
+│   ├── htaccess.example
+│   └── api/                      # csrf, login, register, logout, me, progress
 └── android/                      # WebView tabanlı Android Gradle projesi
     ├── app/src/main/assets/www/  # web/ dosyalarının kopyası
     ├── app/src/main/java/.../MainActivity.java
@@ -45,6 +51,7 @@ Sayfalar:
 - Kartlar: çevirme, okunuş, Türkçe anlam, örnek cümle, Öğrendim / Tekrar Et
 - Alıştırma: çoktan seçmeli ve boşluk doldurma, anlık geri bildirim, puan kaydı
 - İlerleme: tamamlanan üniteler, öğrenilen kelimeler, skorlar, sıfırlama
+- Hesap: giriş, kayıt, çıkış ve isteğe bağlı ilerleme eşitlemesi
 
 Telaffuz, tarayıcının `speechSynthesis` motorunu kullanır. Normal ve yavaş hız seçilebilir. Ses motoru yoksa okunuş ipucu görsel yedek olarak gösterilir.
 
@@ -59,6 +66,12 @@ Telaffuz, tarayıcının `speechSynthesis` motorunu kullanır. Normal ve yavaş 
 5. Yerler, Yönler ve Ulaşım
 
 Her ünitede kısa Türkçe konu özeti, en az 10 kelime (İngilizce, okunuş ipucu, Türkçe anlam, İngilizce ve Türkçe örnek cümle) ve en az 5 etkileşimli alıştırma bulunur.
+
+## PHP/MySQL API
+
+Canlı kurulum `https://gurcanhoca.com/englearn/` altındadır. `server/schema.sql` tabloları oluşturur. Gerçek bağlantı bilgileri `server/db.php.example` dosyasından kopyalanıp `public_html` dışındaki `englearn-config/db.php` içine yazılır. Gerçek şifre depoya eklenmez.
+
+`server/htaccess.example` HTTPS yönlendirmesi, dizin listelemeyi kapatma ve `bootstrap.php` doğrudan erişimini engelleme kurallarını içerir. API; CSRF, kaynak kontrolü, oturum çerezi ve giriş denemesi sınırlaması kullanır.
 
 ## Android APK derleme
 
@@ -97,11 +110,11 @@ Uygulama, yerel `assets/www` içeriğini `WebViewAssetLoader` ile `https://appas
 
 ## MEB / Fatih ağı uyumluluğu
 
-- Google Fonts, harici CDN, uzak CSS/JS/ikon veya API çağrısı yoktur.
+- Google Fonts, harici CDN, uzak CSS/JS/ikon yoktur.
 - Font yığını sistem yazı tipleridir.
 - İkonlar yerel SVG / vektör çizimlerdir.
 - Ders verileri uygulama paketinin içindedir.
-- Uygulama internet olmadan çalışır.
+- Dersler internet olmadan çalışır. İsteğe bağlı hesap eşitlemesi yalnızca aynı kaynaklı `api/` uçlarına gider.
 - Android tarafında `INTERNET` izni istenmez; WebView yalnızca yerel paket içeriğini yükler.
 
 Okul ağında dış siteler kapalı olsa bile dersler açılır.
@@ -110,7 +123,8 @@ Okul ağında dış siteler kapalı olsa bile dersler açılır.
 
 - Her HTML sayfasında sıkı CSP vardır: `default-src 'self'`, `script-src 'self'`, `style-src 'self'`, `img-src 'self' data:`, `object-src 'none'`, `base-uri 'self'`. Satır içi script ve stil kullanılmaz.
 - Dinamik metin `textContent` ve `createElement` ile yazılır; `innerHTML` kullanılmaz.
-- Depoda API anahtarı, parola, token veya gizli değer yoktur.
+- Depoda API anahtarı, parola, token veya gizli değer yoktur. `server/db.php.example` yalnızca yer tutucu içerir.
+- API oturum çerezleri `Secure`, `HttpOnly` ve `SameSite=Lax` kullanır; durum değiştiren isteklerde CSRF doğrulaması vardır.
 - `AndroidManifest.xml`: `usesCleartextTraffic="false"`, `allowBackup="false"`, ağ güvenlik yapılandırması bağlıdır.
 - `network_security_config.xml` şifresiz trafiği kapatır ve yalnızca sistem CA deposuna güvenir. Tüm sertifikaları kabul eden bir TrustManager yoktur.
 - MEB / Fatih ağında TLS denetimi varsa kurumun resmi CA sertifikası cihazın sistem deposunda olmalıdır. Uygulama SSL hatalarını yok saymaz.

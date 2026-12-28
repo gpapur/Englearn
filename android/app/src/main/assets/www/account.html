@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self'; media-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self';">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <meta name="description" content="English Learn hesabına giriş yapın veya kayıt olun; ilerlemeniz cihazlar arasında eşitlenir.">
+  <title>English Learn — Hesap</title>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#icerik">İçeriğe geç</a>
+  <header class="app-header">
+    <a class="brand" href="index.html">
+      <span class="brand-mark"><img src="assets/icons/logo.svg" alt=""></span>
+      <span class="brand-text">
+        <strong>English Learn</strong>
+        <span>Türkçe destekli A1</span>
+      </span>
+    </a>
+    <div class="account-slot" id="hesap-alani" aria-live="polite"></div>
+  </header>
+
+  <main id="icerik" class="page">
+    <h1 class="page-title">Hesabım</h1>
+    <p class="muted">Giriş yaparsanız ilerlemeniz sunucuya kaydedilir ve diğer cihazlarınızla eşitlenir. Giriş yapmadan da tüm dersleri çevrimdışı kullanabilirsiniz.</p>
+
+    <p id="hesap-durum" class="account-message" role="status" aria-live="polite" hidden></p>
+
+    <section class="card account-card" id="oturum-yok">
+      <div class="account-tabs" role="tablist" aria-label="Giriş veya kayıt">
+        <button type="button" class="account-tab is-active" id="sekme-giris" role="tab" aria-selected="true" aria-controls="form-giris">Giriş Yap</button>
+        <button type="button" class="account-tab" id="sekme-kayit" role="tab" aria-selected="false" aria-controls="form-kayit">Kayıt Ol</button>
+      </div>
+
+      <form id="form-giris" class="account-form" role="tabpanel" aria-labelledby="sekme-giris" novalidate>
+        <label for="giris-eposta">E-posta</label>
+        <input type="email" id="giris-eposta" name="email" autocomplete="username" inputmode="email" required>
+
+        <label for="giris-sifre">Şifre</label>
+        <input type="password" id="giris-sifre" name="password" autocomplete="current-password" required>
+
+        <button type="submit" class="btn btn-primary" id="giris-gonder">Giriş Yap</button>
+      </form>
+
+      <form id="form-kayit" class="account-form" role="tabpanel" aria-labelledby="sekme-kayit" novalidate hidden>
+        <label for="kayit-ad">Görünen ad</label>
+        <input type="text" id="kayit-ad" name="display_name" autocomplete="nickname" maxlength="80" required>
+
+        <label for="kayit-eposta">E-posta</label>
+        <input type="email" id="kayit-eposta" name="email" autocomplete="username" inputmode="email" required>
+
+        <label for="kayit-sifre">Şifre</label>
+        <input type="password" id="kayit-sifre" name="password" autocomplete="new-password" aria-describedby="sifre-kurali" required>
+        <p class="hint" id="sifre-kurali">Şifre en az 8 karakter olmalı ve en az bir harf ile bir rakam içermelidir.</p>
+
+        <button type="submit" class="btn btn-primary" id="kayit-gonder">Kayıt Ol</button>
+      </form>
+    </section>
+
+    <section class="card account-card" id="oturum-var" hidden>
+      <h2 class="section-title">Oturum açık</h2>
+      <dl class="account-details">
+        <dt>Kullanıcı adı</dt>
+        <dd id="hesap-ad">—</dd>
+        <dt>E-posta</dt>
+        <dd id="hesap-eposta">—</dd>
+        <dt>Son eşitleme</dt>
+        <dd id="hesap-esitleme">Henüz eşitlenmedi</dd>
+      </dl>
+      <div class="btn-row">
+        <button type="button" class="btn btn-primary" id="simdi-esitle">Şimdi Eşitle</button>
+        <button type="button" class="btn btn-ghost" id="cikis-yap">Çıkış Yap</button>
+      </div>
+    </section>
+  </main>
+
+  <nav class="bottom-nav" aria-label="Ana menü">
+    <a class="nav-link" data-page="home" href="index.html"><img src="assets/icons/home.svg" alt="">Ana Sayfa</a>
+    <a class="nav-link" data-page="lessons" href="lessons.html"><img src="assets/icons/lessons.svg" alt="">Dersler</a>
+    <a class="nav-link" data-page="cards" href="flashcards.html"><img src="assets/icons/cards.svg" alt="">Kartlar</a>
+    <a class="nav-link" data-page="quiz" href="exercises.html"><img src="assets/icons/quiz.svg" alt="">Alıştırma</a>
+    <a class="nav-link" data-page="progress" href="progress.html"><img src="assets/icons/progress.svg" alt="">İlerleme</a>
+  </nav>
+
+  <script src="data/units.js"></script>
+  <script src="js/dom.js"></script>
+  <script src="js/storage.js"></script>
+  <script src="js/app.js"></script>
+  <script src="js/account.js"></script>
+</body>
+</html>

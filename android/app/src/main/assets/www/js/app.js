@@ -62,6 +62,67 @@
     setActiveNav: setActiveNav,
     totalWords: totalWords,
     completedUnitCount: completedUnitCount,
-    percent: percent
+    percent: percent,
+    renderAccountSlot: renderAccountSlot
   };
+
+  function renderAccountSlot(user) {
+    var slot = Dom.qs("#hesap-alani");
+    if (!slot) {
+      return;
+    }
+    Dom.clear(slot);
+    var onAccountPage = /(^|\/)account\.html$/.test(global.location.pathname);
+    if (user && user.display_name) {
+      var name = Dom.el("a", {
+        className: "account-name",
+        href: "account.html",
+        text: String(user.display_name),
+        title: "Hesabım"
+      });
+      var out = Dom.el("button", {
+        type: "button",
+        className: "account-logout",
+        text: "Çıkış"
+      });
+      out.addEventListener("click", function () {
+        out.disabled = true;
+        global.EngLearnStorage.logout().then(function () {
+          if (onAccountPage) {
+            global.location.reload();
+            return;
+          }
+          renderAccountSlot(null);
+        });
+      });
+      slot.appendChild(name);
+      slot.appendChild(out);
+    } else if (!onAccountPage) {
+      slot.appendChild(Dom.el("a", {
+        className: "account-link",
+        href: "account.html",
+        text: "Giriş / Kayıt"
+      }));
+    }
+  }
+
+  function initAccountSlot() {
+    if (!Dom.qs("#hesap-alani") || !global.EngLearnStorage) {
+      return;
+    }
+    renderAccountSlot(null);
+    global.EngLearnStorage.getCurrentUser().then(function (user) {
+      renderAccountSlot(user);
+    }).catch(function () {
+      renderAccountSlot(null);
+    });
+  }
+
+  if (global.document) {
+    if (global.document.readyState === "loading") {
+      global.document.addEventListener("DOMContentLoaded", initAccountSlot);
+    } else {
+      initAccountSlot();
+    }
+  }
 })(window);
