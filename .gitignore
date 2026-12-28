@@ -1,0 +1,28 @@
+# İşletim sistemi
+.DS_Store
+Thumbs.db
+
+# Editör
+.idea/
+.vscode/
+*.swp
+
+# Android / Gradle
+android/.gradle/
+android/build/
+android/app/build/
+android/local.properties
+android/captures/
+android/*.iml
+android/app/*.iml
+android/.cxx/
+
+# İmza malzemesi — asla depoya eklenmez
+android/keystore.properties
+*.jks
+*.keystore
+*.pkcs12
+
+# Yerel önizleme
+.python-version
+__pycache__/
