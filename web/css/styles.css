@@ -543,3 +543,170 @@ input[type="text"] {
     min-height: 320px;
   }
 }
+
+/* Hesap alanı ve giriş / kayıt arayüzü */
+.account-slot {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  margin-left: auto;
+}
+
+.account-link,
+.account-logout {
+  appearance: none;
+  border: 1px solid var(--line);
+  background: var(--card);
+  color: var(--teal-dark);
+  border-radius: 999px;
+  padding: 8px 12px;
+  font: inherit;
+  font-size: 0.85rem;
+  font-weight: 650;
+  text-decoration: none;
+  cursor: pointer;
+  white-space: nowrap;
+  min-height: 40px;
+  display: inline-flex;
+  align-items: center;
+}
+
+.account-name {
+  max-width: 120px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--ink);
+  font-weight: 650;
+  font-size: 0.9rem;
+  text-decoration: none;
+}
+
+.account-card {
+  margin-top: 14px;
+}
+
+.account-tabs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+  padding: 4px;
+  background: var(--bg-deep);
+  border-radius: 14px;
+  margin-bottom: 16px;
+}
+
+.account-tab {
+  appearance: none;
+  border: 0;
+  background: transparent;
+  color: var(--muted);
+  font: inherit;
+  font-weight: 650;
+  border-radius: 10px;
+  min-height: 44px;
+  cursor: pointer;
+}
+
+.account-tab.is-active {
+  background: var(--card);
+  color: var(--teal-dark);
+  box-shadow: var(--shadow);
+}
+
+.account-form {
+  display: grid;
+  gap: 8px;
+}
+
+.account-form label {
+  font-weight: 650;
+  margin-top: 4px;
+}
+
+.account-form input {
+  width: 100%;
+  box-sizing: border-box;
+  font: inherit;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 10px 12px;
+  background: #fff;
+  color: var(--ink);
+  min-height: 46px;
+}
+
+.account-form .btn {
+  margin-top: 8px;
+  width: 100%;
+}
+
+.hint {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+
+.account-message {
+  margin: 12px 0 0;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: var(--teal-soft);
+  color: var(--teal-dark);
+}
+
+.account-message.is-error {
+  background: var(--danger-soft);
+  color: var(--danger);
+}
+
+.account-message.is-ok {
+  background: var(--ok-soft);
+  color: var(--ok);
+}
+
+.account-details {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 2px 12px;
+  margin: 0 0 16px;
+}
+
+.account-details dt {
+  color: var(--muted);
+  font-size: 0.82rem;
+  margin-top: 8px;
+}
+
+.account-details dd {
+  margin: 0;
+  font-weight: 650;
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 420px) {
+  .app-header {
+    padding: 8px 12px;
+    gap: 8px;
+  }
+
+  .brand-text span {
+    display: none;
+  }
+
+  .account-name {
+    max-width: 84px;
+  }
+
+  .account-link,
+  .account-logout {
+    padding: 7px 10px;
+    font-size: 0.8rem;
+  }
+}
+
+/* hidden özniteliği display tanımlı bileşenlerde de geçerli olsun */
+[hidden] {
+  display: none !important;
+}
