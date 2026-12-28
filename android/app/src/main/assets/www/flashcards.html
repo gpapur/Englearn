@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self'; media-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self';">
+  <meta name="referrer" content="no-referrer">
+  <title>English Learn — Kelime Kartları</title>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#icerik">İçeriğe geç</a>
+  <header class="app-header">
+    <a class="brand" href="index.html">
+      <span class="brand-mark"><img src="assets/icons/logo.svg" alt=""></span>
+      <span class="brand-text">
+        <strong>English Learn</strong>
+        <span>Kelime kartları</span>
+      </span>
+    </a>
+  </header>
+
+  <main id="icerik" class="page">
+    <h1 class="page-title">Kelime kartı</h1>
+    <p class="lead">Kartı çevirmek için üzerine dokunun. Ön yüzde İngilizce kelime ve okunuş, arka yüzde Türkçe anlam ve örnek cümle vardır.</p>
+
+    <div class="toolbar">
+      <label for="unite-sec">Ünite</label>
+      <select id="unite-sec"></select>
+      <label for="hiz-sec">Okuma hızı</label>
+      <select id="hiz-sec">
+        <option value="normal">Normal</option>
+        <option value="slow">Yavaş</option>
+      </select>
+    </div>
+
+    <p class="muted" id="kart-sayac"></p>
+    <div class="flash-wrap">
+      <article class="flashcard" id="kart" tabindex="0" role="button" aria-label="Kartı çevir">
+        <div class="flash-face flash-front" id="kart-on"></div>
+        <div class="flash-face flash-back" id="kart-arka"></div>
+      </article>
+    </div>
+
+    <div class="speech-panel" id="ses-panel"></div>
+    <div class="fallback-box hidden" id="ses-yedek"></div>
+
+    <div class="btn-row">
+      <button class="btn btn-ghost" type="button" id="onceki-kart">Önceki</button>
+      <button class="btn btn-ok" type="button" id="ogrendim">Öğrendim</button>
+      <button class="btn btn-warn" type="button" id="tekrar-et">Tekrar Et</button>
+      <button class="btn btn-ghost" type="button" id="sonraki-kart">Sonraki</button>
+    </div>
+    <p class="muted" id="kart-durum"></p>
+    <div class="btn-row">
+      <a class="btn btn-secondary" id="alistirmaya-git" href="exercises.html">Bu ünitenin alıştırmaları</a>
+    </div>
+  </main>
+
+  <nav class="bottom-nav" aria-label="Ana menü">
+    <a class="nav-link" data-page="home" href="index.html"><img src="assets/icons/home.svg" alt="">Ana Sayfa</a>
+    <a class="nav-link" data-page="lessons" href="lessons.html"><img src="assets/icons/lessons.svg" alt="">Dersler</a>
+    <a class="nav-link" data-page="cards" href="flashcards.html"><img src="assets/icons/cards.svg" alt="">Kartlar</a>
+    <a class="nav-link" data-page="quiz" href="exercises.html"><img src="assets/icons/quiz.svg" alt="">Alıştırma</a>
+    <a class="nav-link" data-page="progress" href="progress.html"><img src="assets/icons/progress.svg" alt="">İlerleme</a>
+  </nav>
+
+  <script src="data/units.js"></script>
+  <script src="js/dom.js"></script>
+  <script src="js/storage.js"></script>
+  <script src="js/speech.js"></script>
+  <script src="js/app.js"></script>
+  <script src="js/flashcards.js"></script>
+</body>
+</html>

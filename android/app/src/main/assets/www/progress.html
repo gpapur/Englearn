@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self'; media-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self';">
+  <meta name="referrer" content="no-referrer">
+  <title>English Learn — İlerleme</title>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#icerik">İçeriğe geç</a>
+  <header class="app-header">
+    <a class="brand" href="index.html">
+      <span class="brand-mark"><img src="assets/icons/logo.svg" alt=""></span>
+      <span class="brand-text">
+        <strong>English Learn</strong>
+        <span>İlerleme takibi</span>
+      </span>
+    </a>
+  </header>
+
+  <main id="icerik" class="page">
+    <h1 class="page-title">İlerlemeniz</h1>
+    <p class="lead">Tamamlanan üniteler, öğrenilen kelimeler ve alıştırma skorları bu cihazda saklanır.</p>
+    <section class="stats" id="ilerleme-istatistik"></section>
+    <section class="card">
+      <h2 class="section-title">Ünite durumu</h2>
+      <div class="progress-list" id="ilerleme-uniteler"></div>
+    </section>
+    <section class="card">
+      <h2 class="section-title">Öğrenilen kelimeler</h2>
+      <div id="ogrenilen-kelimeler"></div>
+    </section>
+    <div class="btn-row">
+      <button class="btn btn-danger" type="button" id="ilerlemeyi-sifirla">İlerlemeyi sıfırla</button>
+    </div>
+    <p class="muted" id="sifirlama-notu"></p>
+  </main>
+
+  <nav class="bottom-nav" aria-label="Ana menü">
+    <a class="nav-link" data-page="home" href="index.html"><img src="assets/icons/home.svg" alt="">Ana Sayfa</a>
+    <a class="nav-link" data-page="lessons" href="lessons.html"><img src="assets/icons/lessons.svg" alt="">Dersler</a>
+    <a class="nav-link" data-page="cards" href="flashcards.html"><img src="assets/icons/cards.svg" alt="">Kartlar</a>
+    <a class="nav-link" data-page="quiz" href="exercises.html"><img src="assets/icons/quiz.svg" alt="">Alıştırma</a>
+    <a class="nav-link" data-page="progress" href="progress.html"><img src="assets/icons/progress.svg" alt="">İlerleme</a>
+  </nav>
+
+  <script src="data/units.js"></script>
+  <script src="js/dom.js"></script>
+  <script src="js/storage.js"></script>
+  <script src="js/app.js"></script>
+  <script src="js/progress.js"></script>
+</body>
+</html>
