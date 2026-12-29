@@ -139,19 +139,74 @@
     return items;
   }
 
+  var LOAD_TIMEOUT_MS = 15000;
+
+  function isSkeleton(list) {
+    return Array.isArray(list) && list.length > 0 && list.every(function (unit) {
+      return unit && unit.id && Array.isArray(unit.wordIds) && Array.isArray(unit.sentenceIds);
+    });
+  }
+
+  function idNumber(id) {
+    var m = /(\d+)$/.exec(id);
+    return m ? Number(m[1]) : 0;
+  }
+
+  function byNumber(a, b) {
+    return idNumber(a) - idNumber(b);
+  }
+
+  /* İskelet eski biçimdeyse veya yoksa dil paketinden yeniden kurulur. */
+  function deriveSkeleton(source) {
+    var legacy = {};
+    var wordIds = Object.keys(source.words || {});
+    var sentenceIds = Object.keys(source.sentences || {});
+    if (Array.isArray(global.ENGLEARN_UNITS)) {
+      global.ENGLEARN_UNITS.forEach(function (unit) {
+        if (unit && unit.id) legacy[unit.id] = unit;
+      });
+    }
+    return Object.keys(source.units || {}).sort(byNumber).map(function (id) {
+      var n = idNumber(id);
+      var old = legacy[id] || {};
+      var inUnit = function (key) { return key.indexOf(id + "-") === 0; };
+      return {
+        id: id,
+        level: old.level || (n >= 9 ? "A2" : "A1"),
+        order: old.order || n,
+        wordIds: wordIds.filter(inUnit).sort(byNumber),
+        sentenceIds: sentenceIds.filter(inUnit).sort(byNumber)
+      };
+    });
+  }
+
+  function validPack(p) {
+    return Boolean(p && p.units && p.words && p.sentences);
+  }
+
   function build() {
     var i18n = global.EngLearnI18n;
     var source = i18n.source();
     var target = i18n.target();
     var sourcePack = pack(source);
     var targetPack = pack(target);
-    var skeleton = global.ENGLEARN_SKELETON || global.ENGLEARN_UNITS || [];
-    if (!sourcePack || !targetPack) {
+    var skeleton;
+    var views = [];
+    if (!validPack(sourcePack) || !validPack(targetPack)) {
       global.ENGLEARN_UNITS = [];
       return [];
     }
-    global.ENGLEARN_UNITS = skeleton.map(function (unit) {
-      var words = unit.wordIds.map(function (id) {
+    skeleton = isSkeleton(global.ENGLEARN_SKELETON) ? global.ENGLEARN_SKELETON : deriveSkeleton(sourcePack);
+    skeleton.forEach(function (unit) {
+      var srcUnit = sourcePack.units[unit.id];
+      var tgtUnit = targetPack.units[unit.id];
+      var words;
+      var sentences;
+      var view;
+      if (!srcUnit || !tgtUnit) return;
+      words = unit.wordIds.filter(function (id) {
+        return sourcePack.words[id] && targetPack.words[id];
+      }).map(function (id) {
         var src = sourcePack.words[id];
         var tgt = targetPack.words[id];
         return {
@@ -167,7 +222,9 @@
           example2Target: tgt.example2
         };
       });
-      var sentences = unit.sentenceIds.map(function (id) {
+      sentences = unit.sentenceIds.filter(function (id) {
+        return sourcePack.sentences[id] && targetPack.sentences[id];
+      }).map(function (id) {
         var src = sourcePack.sentences[id];
         var tgt = targetPack.sentences[id];
         return {
@@ -179,45 +236,82 @@
           tokensTarget: tgt.tokens && tgt.tokens.length ? tgt.tokens.slice() : String(tgt.text).trim().split(/\s+/)
         };
       });
-      var view = {
+      /* Alıştırma üretimi en az 11 kelime ve 4 cümle ister. */
+      if (words.length < 11 || sentences.length < 4) return;
+      view = {
         id: unit.id,
         progressId: progressUnitId(unit.id, target),
         level: unit.level,
         order: unit.order,
-        title: sourcePack.units[unit.id].title,
-        titleTarget: targetPack.units[unit.id].title,
-        summary: sourcePack.units[unit.id].summary,
+        title: srcUnit.title,
+        titleTarget: tgtUnit.title,
+        summary: srcUnit.summary,
         words: words,
         sentences: sentences
       };
       view.exercises = buildExercises(view, source, target);
-      return view;
+      views.push(view);
     });
-    return global.ENGLEARN_UNITS;
+    global.ENGLEARN_UNITS = views;
+    return views;
+  }
+
+  function assetUrl(path, fresh) {
+    if (global.EngLearnBoot && global.EngLearnBoot.asset) {
+      return global.EngLearnBoot.asset(path, fresh);
+    }
+    return path + "?v=20261229b" + (fresh ? "&r=" + Date.now() : "");
   }
 
   function loadScript(src) {
     return new Promise(function (resolve, reject) {
       var script = document.createElement("script");
+      var timer = global.setTimeout(function () { reject(new Error("zaman aşımı: " + src)); }, LOAD_TIMEOUT_MS);
       script.src = src;
-      script.onload = function () { resolve(); };
-      script.onerror = function () { reject(new Error(src)); };
+      script.onload = function () { global.clearTimeout(timer); resolve(); };
+      script.onerror = function () { global.clearTimeout(timer); reject(new Error("yüklenemedi: " + src)); };
       document.head.appendChild(script);
     });
   }
 
-  function start() {
-    var i18n = global.EngLearnI18n;
-    var pair = i18n.pair();
-    var jobs = [loadScript("data/lang/" + pair.source + ".js")];
-    if (pair.target !== pair.source) {
-      jobs.push(loadScript("data/lang/" + pair.target + ".js"));
+  function loadPack(code) {
+    var path = "data/lang/" + code + ".js";
+    function check() {
+      if (!validPack(pack(code))) throw new Error("geçersiz dil paketi: " + code);
     }
-    return Promise.all(jobs).then(function () {
+    if (validPack(pack(code))) return Promise.resolve();
+    return loadScript(assetUrl(path)).then(check).catch(function () {
+      return loadScript(assetUrl(path, true)).then(check);
+    });
+  }
+
+  function ensureSkeleton() {
+    if (isSkeleton(global.ENGLEARN_SKELETON)) return Promise.resolve();
+    /* Eski önbellek kopyası gelmiş olabilir: bir kez taze kopya iste. */
+    return loadScript(assetUrl("data/units.js", true)).catch(function () {});
+  }
+
+  function start() {
+    return Promise.resolve().then(function () {
+      var i18n = global.EngLearnI18n;
+      var pair;
+      var jobs;
+      if (!i18n) throw new Error("i18n yok");
+      pair = i18n.pair();
       i18n.applyDocument();
-      build();
-      global.ENGLEARN_READY = true;
-      document.dispatchEvent(new Event("englearn:ready"));
+      jobs = [ensureSkeleton(), loadPack(pair.source)];
+      if (pair.target !== pair.source) {
+        jobs.push(loadPack(pair.target));
+      }
+      return Promise.all(jobs);
+    }).then(function () {
+      if (!build().length) throw new Error("içerik boş");
+      if (global.EngLearnBoot && global.EngLearnBoot.start) {
+        global.EngLearnBoot.start();
+      } else {
+        global.ENGLEARN_READY = true;
+        document.dispatchEvent(new Event("englearn:ready"));
+      }
     });
   }
 
@@ -229,11 +323,21 @@
     hashSeed: hashSeed
   };
 
+  function boot() {
+    start().catch(function (err) {
+      if (global.EngLearnBoot && global.EngLearnBoot.fail) {
+        global.EngLearnBoot.fail(err);
+      } else if (global.console) {
+        console.error(err);
+      }
+    });
+  }
+
   if (global.document) {
     if (document.readyState === "loading") {
-      document.addEventListener("DOMContentLoaded", function () { start().catch(function () {}); });
+      document.addEventListener("DOMContentLoaded", boot);
     } else {
-      start().catch(function () {});
+      boot();
     }
   }
 })(window);

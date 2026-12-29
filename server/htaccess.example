@@ -23,3 +23,10 @@ Options -Indexes
   Header always set Referrer-Policy "strict-origin-when-cross-origin"
   Header always set X-Frame-Options "DENY"
 </IfModule>
+
+# HTML sayfaları her açılışta sunucudan doğrulansın; JS/CSS sürümü ?v= parametresiyle değişir
+<IfModule mod_headers.c>
+  <FilesMatch "\.html?$">
+    Header set Cache-Control "no-cache, must-revalidate"
+  </FilesMatch>
+</IfModule>

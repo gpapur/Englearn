@@ -141,6 +141,10 @@ Okul ağında dış siteler kapalı olsa bile dersler açılır.
 
 Kelime kartında ve ders sayfasındaki her kelime ile kalıp cümlede **Paylaş** vardır. Kart `<canvas>` ile çizilir ve PNG olarak iner. Kare 1080×1080, dikey 1080×1920 boyutundadır. Telefonda cihazın paylaşım menüsü, Android uygulamada ise yerel paylaşım köprüsü kullanılır.
 
+## Yayınlama
+
+Her yayında HTML sayfalarındaki `?v=` değerini artırın. Android WebView de aynı `web/` dosyalarını kullanır; sürüm değişince uygulama içindeki eski önbellek yeni dosyalarla karışmaz. HTML için sunucuda `Cache-Control: no-cache, must-revalidate` kullanın (`server/htaccess.example`).
+
 ## Lisans
 
 Bu başlangıç kod tabanı eğitim amaçlıdır. İçerik yerelde tutulur ve üçüncü taraf servise veri göndermez.

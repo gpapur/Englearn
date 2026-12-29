@@ -42,10 +42,9 @@
   }
 
   function renderScoreHint() {
-    var saved = Storage.read().exerciseScores[unit.id];
     var box = Dom.qs("#skor-ozet");
     var unitKey = unit.progressId || unit.id;
-    saved = Storage.read().exerciseScores[unitKey] || saved;
+    var saved = Storage.read().exerciseScores[unitKey];
     if (saved) {
       box.textContent = t("savedScore") + ": " + saved.score + " / " + saved.total;
     } else {
@@ -284,6 +283,9 @@
 
   function startUnit(unitId) {
     unit = App.getUnitById(unitId);
+    if (!unit || !unit.exercises || !unit.exercises.length) {
+      throw new Error("ünite bulunamadı");
+    }
     index = 0;
     score = 0;
     locked = false;

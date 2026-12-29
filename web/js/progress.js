@@ -28,8 +28,8 @@
 
     stats.appendChild(statCard(t("completedUnits"), String(App.completedUnitCount(state))));
     stats.appendChild(statCard(t("learnedWords"), String(Storage.learnedCount(state))));
-    stats.appendChild(statCard(t("reviewList"), String(Object.keys(state.reviewWords).length)));
-    stats.appendChild(statCard(t("solvedQuiz"), String(Object.keys(state.exerciseScores).length)));
+    stats.appendChild(statCard(t("reviewList"), String(Storage.countForTarget(state.reviewWords))));
+    stats.appendChild(statCard(t("solvedQuiz"), String(Storage.countForTarget(state.exerciseScores))));
 
     App.units().forEach(function (unit) {
       var score = state.exerciseScores[unit.progressId];

@@ -145,7 +145,8 @@
 
   window.EngLearnBoot.ready(function () {
     var requested = App.queryParam("unit");
-    if (requested) renderDetail(App.getUnitById(requested));
+    var unit = requested ? App.getUnitById(requested) : null;
+    if (unit) renderDetail(unit);
     else renderList();
   });
 })();

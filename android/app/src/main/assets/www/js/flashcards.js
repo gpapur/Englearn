@@ -31,7 +31,7 @@
     Dom.clear(panel);
     Dom.clear(fallback);
 
-    if (Speech.hasEngine() && Speech.hasTargetVoice && Speech.hasTargetVoice()) {
+    if (Speech && Speech.hasEngine() && Speech.hasTargetVoice && Speech.hasTargetVoice()) {
       fallback.classList.add("hidden");
       speakBtn = Dom.el("button", { className: "btn btn-primary", type: "button", id: "telaffuz-cal" }, [
         Dom.el("img", { className: "icon-inline", src: "assets/icons/speaker-light.svg", alt: "" }),
@@ -44,7 +44,7 @@
       panel.appendChild(speakBtn);
     } else {
       fallback.classList.remove("hidden");
-      if (Speech.hasEngine()) {
+      if (Speech && Speech.hasEngine()) {
         speakBtn = Dom.el("button", { className: "btn btn-secondary", type: "button", id: "telaffuz-cal" }, [
           Dom.el("img", { className: "icon-inline", src: "assets/icons/speaker.svg", alt: "" }),
           t("tryWord")
@@ -119,15 +119,20 @@
     var shareBox = Dom.qs("#paylas-alani");
     if (shareBox && window.EngLearnShare) {
       Dom.clear(shareBox);
-      shareBox.appendChild(window.EngLearnShare.button({
-        targetText: word.target,
-        reading: word.reading || "",
-        sourceText: word.source,
-        exampleTarget: word.example1Target,
-        exampleSource: word.example1Source,
-        unitTitle: unit.title,
-        slug: word.target
-      }));
+      try {
+        shareBox.appendChild(window.EngLearnShare.button({
+          targetText: word.target,
+          reading: word.reading || "",
+          sourceText: word.source,
+          exampleTarget: word.example1Target,
+          exampleSource: word.example1Source,
+          unitTitle: unit.title,
+          slug: word.target
+        }));
+      } catch (err) {
+        /* Paylaşım düğmesi oluşmasa da kart çalışmaya devam eder. */
+        Dom.clear(shareBox);
+      }
     }
   }
 
@@ -144,6 +149,9 @@
 
   function loadUnit(unitId) {
     unit = App.getUnitById(unitId);
+    if (!unit || !unit.words || !unit.words.length) {
+      throw new Error("ünite bulunamadı");
+    }
     index = 0;
     Storage.setLastUnit(unit.id);
     Dom.qs("#unite-sec").value = unit.id;
@@ -181,7 +189,7 @@
       loadUnit(event.target.value);
     });
     Dom.qs("#hiz-sec").addEventListener("change", function (event) {
-      Speech.setRate(event.target.value);
+      if (Speech) Speech.setRate(event.target.value);
     });
     if (window.speechSynthesis && typeof window.speechSynthesis.addEventListener === "function") {
       window.speechSynthesis.addEventListener("voiceschanged", function () {

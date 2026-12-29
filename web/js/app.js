@@ -5,12 +5,13 @@
   var Dom = global.EngLearnDom;
 
   function units() {
-    return global.ENGLEARN_UNITS || [];
+    return Array.isArray(global.ENGLEARN_UNITS) ? global.ENGLEARN_UNITS : [];
   }
 
   function getUnitById(id) {
     var list = units();
     var i;
+    id = String(id || "").replace(/^(tr|en|de|ar|zh|es)-/, "");
     for (i = 0; i < list.length; i += 1) {
       if (list[i].id === id) {
         return list[i];
@@ -143,7 +144,7 @@
   if (global.document) {
     var startSlot = function () {
       if (global.EngLearnBoot) {
-        global.EngLearnBoot.ready(initAccountSlot);
+        global.EngLearnBoot.ready(initAccountSlot, true);
       } else {
         initAccountSlot();
       }

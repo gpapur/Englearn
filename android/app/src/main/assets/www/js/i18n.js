@@ -231,28 +231,66 @@
     langNames: { tr: "土耳其语", en: "英语", de: "德语", ar: "阿拉伯语", zh: "中文", es: "西班牙语" }
   });
 
-  function readPair() {
+  var activePair = null;
+
+  function validPair(value) {
+    return Boolean(value && LANGS.indexOf(value.source) !== -1 && LANGS.indexOf(value.target) !== -1 && value.source !== value.target);
+  }
+
+  function readStoredPair() {
+    var raw = null;
+    var parsed = null;
     try {
-      var raw = global.localStorage.getItem(PAIR_KEY);
-      var parsed = raw ? JSON.parse(raw) : null;
-      if (parsed && LANGS.indexOf(parsed.source) !== -1 && LANGS.indexOf(parsed.target) !== -1 && parsed.source !== parsed.target) {
-        return { source: parsed.source, target: parsed.target };
-      }
-    } catch (err) {}
+      raw = global.localStorage.getItem(PAIR_KEY);
+      parsed = raw ? JSON.parse(raw) : null;
+    } catch (err) {
+      parsed = null;
+    }
+    if (validPair(parsed)) {
+      return { source: parsed.source, target: parsed.target };
+    }
+    if (raw) {
+      try { global.localStorage.removeItem(PAIR_KEY); } catch (err) {}
+    }
     return { source: "tr", target: "en" };
   }
 
+  /* Çift, sayfa açıkken sabit kalır; başka sekmedeki değişiklik içeriği bozmaz. */
+  function readPair() {
+    if (!activePair) activePair = readStoredPair();
+    return { source: activePair.source, target: activePair.target };
+  }
+
   function writePair(source, target) {
+    if (LANGS.indexOf(source) === -1) source = "tr";
+    if (LANGS.indexOf(target) === -1) target = "en";
     if (source === target) {
       target = LANGS.filter(function (code) { return code !== source; })[0];
     }
-    global.localStorage.setItem(PAIR_KEY, JSON.stringify({ source: source, target: target }));
-    return { source: source, target: target };
+    activePair = { source: source, target: target };
+    try {
+      global.localStorage.setItem(PAIR_KEY, JSON.stringify(activePair));
+    } catch (err) {
+      /* Depolama kapalıysa seçim yalnızca bu sayfada geçerli olur. */
+    }
+    return readPair();
   }
 
   function pair() { return readPair(); }
   function source() { return readPair().source; }
   function target() { return readPair().target; }
+
+  if (global.document && global.addEventListener) {
+    /* Geri tuşuyla önbellekten dönen sayfa güncel çifti göstersin. */
+    global.addEventListener("pageshow", function (event) {
+      var stored;
+      if (!event.persisted || !activePair) return;
+      stored = readStoredPair();
+      if (stored.source !== activePair.source || stored.target !== activePair.target) {
+        global.location.reload();
+      }
+    });
+  }
 
   function t(key) {
     var lang = source();

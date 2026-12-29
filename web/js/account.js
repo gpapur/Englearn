@@ -185,7 +185,7 @@
   }
 
   if (global.EngLearnBoot) {
-    global.EngLearnBoot.ready(startAccount);
+    global.EngLearnBoot.ready(startAccount, true);
   } else {
     startAccount();
   }

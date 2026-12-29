@@ -15,20 +15,74 @@
     };
   }
 
+  var memoryState = null;
+
+  function isMap(value) {
+    return Boolean(value) && typeof value === "object" && !Array.isArray(value);
+  }
+
+  function validId(id) {
+    return /^[a-zA-Z0-9_-]{1,40}$/.test(id) && id !== "__proto__" && id !== "constructor";
+  }
+
+  function cleanFlags(value) {
+    var out = {};
+    if (Array.isArray(value)) {
+      value.forEach(function (id) {
+        if (typeof id === "string" && validId(id)) out[id] = true;
+      });
+    } else if (isMap(value)) {
+      Object.keys(value).forEach(function (id) {
+        if (value[id] && validId(id)) out[id] = value[id];
+      });
+    }
+    return out;
+  }
+
+  function cleanScores(value) {
+    var out = {};
+    if (!isMap(value)) return out;
+    Object.keys(value).forEach(function (id) {
+      var entry = value[id];
+      var score;
+      var total;
+      var clean;
+      if (!validId(id) || !isMap(entry)) return;
+      score = Number(entry.score);
+      total = Number(entry.total);
+      if (entry.score === undefined || entry.score === null || !isFinite(score)) return;
+      clean = {};
+      Object.keys(entry).forEach(function (key) { clean[key] = entry[key]; });
+      clean.score = score;
+      clean.total = isFinite(total) && total > 0 ? total : 0;
+      out[id] = clean;
+    });
+    return out;
+  }
+
+  /* "de-u3" gibi önekli kimlikleri "u3"e çevirir; geçersizse "u1" döner. */
+  function cleanUnitId(id) {
+    var match = typeof id === "string" ? /^(?:(?:tr|en|de|ar|zh|es)-)?(u\d{1,3})$/.exec(id) : null;
+    return match ? match[1] : "u1";
+  }
+
   function read() {
     var raw;
     var parsed;
     try {
-      raw = global.localStorage.getItem(KEY);
+      raw = memoryState !== null ? memoryState : global.localStorage.getItem(KEY);
       if (!raw) {
         return emptyState();
       }
       parsed = JSON.parse(raw);
+      if (!isMap(parsed)) {
+        return emptyState();
+      }
       return {
-        learnedWords: parsed.learnedWords && typeof parsed.learnedWords === "object" ? parsed.learnedWords : {},
-        reviewWords: parsed.reviewWords && typeof parsed.reviewWords === "object" ? parsed.reviewWords : {},
-        exerciseScores: parsed.exerciseScores && typeof parsed.exerciseScores === "object" ? parsed.exerciseScores : {},
-        lastUnitId: typeof parsed.lastUnitId === "string" ? parsed.lastUnitId : "u1"
+        learnedWords: cleanFlags(parsed.learnedWords),
+        reviewWords: cleanFlags(parsed.reviewWords),
+        exerciseScores: cleanScores(parsed.exerciseScores),
+        lastUnitId: cleanUnitId(parsed.lastUnitId)
       };
     } catch (err) {
       return emptyState();
@@ -36,7 +90,14 @@
   }
 
   function write(state) {
-    global.localStorage.setItem(KEY, JSON.stringify(state));
+    var raw = JSON.stringify(state);
+    try {
+      global.localStorage.setItem(KEY, raw);
+      memoryState = null;
+    } catch (err) {
+      /* Depolama kapalı veya doluysa ilerleme bu sayfa açıkken bellekte tutulur. */
+      memoryState = raw;
+    }
   }
 
   function cachedUser() {
@@ -46,7 +107,7 @@
         return null;
       }
       var parsed = JSON.parse(raw);
-      return parsed && typeof parsed === "object" ? parsed : null;
+      return isMap(parsed) && (parsed.id || parsed.email || parsed.display_name) ? parsed : null;
     } catch (err) {
       return null;
     }
@@ -346,7 +407,7 @@
         merged.exerciseScores[id] = a;
       }
     });
-    merged.lastUnitId = local.lastUnitId || remote.lastUnitId || "u1";
+    merged.lastUnitId = cleanUnitId(local.lastUnitId || remote.lastUnitId);
     return merged;
   }
 
@@ -393,7 +454,7 @@
       total: total,
       completedAt: new Date().toISOString()
     };
-    state.lastUnitId = unitId;
+    state.lastUnitId = cleanUnitId(unitId);
     write(state);
     if (cachedUser() && online()) {
       recordAttempt(unitId, score, total).catch(function () {});
@@ -455,6 +516,16 @@
         return /^u\d+-w\d+$/.test(id);
       }
       return id.indexOf(target + "-") === 0;
+    }).length;
+  }
+
+  function countForTarget(map) {
+    var target = currentTarget();
+    return Object.keys(map).filter(function (id) {
+      if (!map[id]) {
+        return false;
+      }
+      return target === "en" ? /^u\d+(-w\d+)?$/.test(id) : id.indexOf(target + "-") === 0;
     }).length;
   }
 
@@ -623,6 +694,7 @@
     reset: reset,
     resetTarget: resetTarget,
     learnedCount: learnedCount,
+    countForTarget: countForTarget,
     unitLearnedCount: unitLearnedCount,
     isUnitComplete: isUnitComplete,
     unitProgressRatio: unitProgressRatio,

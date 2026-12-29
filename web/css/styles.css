@@ -865,3 +865,12 @@ input[type="text"] {
 [hidden] {
   display: none !important;
 }
+
+/* İçerik yüklenemediğinde gösterilen kutu */
+.load-error {
+  margin: 24px 0;
+  padding: 20px;
+}
+.load-error .section-title {
+  margin-top: 0;
+}
