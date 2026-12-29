@@ -38,13 +38,17 @@
     showStatus("");
   }
 
+  function t(key) {
+    return global.EngLearnI18n ? global.EngLearnI18n.t(key) : key;
+  }
+
   function formatSync(iso) {
     if (!iso) {
-      return "Henüz eşitlenmedi";
+      return t("neverSync");
     }
     var date = new Date(iso);
     if (isNaN(date.getTime())) {
-      return "Henüz eşitlenmedi";
+      return t("neverSync");
     }
     try {
       return date.toLocaleString("tr-TR", { timeZone: "Europe/Istanbul" }) + " (TSİ)";
@@ -88,20 +92,20 @@
     var email = Dom.qs("#giris-eposta").value.trim();
     var password = Dom.qs("#giris-sifre").value;
     if (!email || !password) {
-      showStatus("E-posta ve şifre gerekli.", "error");
+      showStatus(t("needEmailPass"), "error");
       return;
     }
     setBusy(formLogin, true);
-    showStatus("Giriş yapılıyor…");
+    showStatus(t("loggingIn"));
     Storage.login(email, password).then(function (result) {
       setBusy(formLogin, false);
       if (!result.ok) {
-        showStatus(result.error || "Giriş başarısız.", "error");
+        showStatus(result.error || t("loginFail"), "error");
         return;
       }
       Dom.qs("#giris-sifre").value = "";
       renderUser(result.user);
-      showStatus("Giriş başarılı. İlerlemeniz eşitlendi.", "ok");
+      showStatus(t("loginOk"), "ok");
     });
   });
 
@@ -111,11 +115,11 @@
     var email = Dom.qs("#kayit-eposta").value.trim();
     var password = Dom.qs("#kayit-sifre").value;
     if (!name) {
-      showStatus("Görünen ad gerekli.", "error");
+      showStatus(t("needName"), "error");
       return;
     }
     if (!validEmail(email)) {
-      showStatus("Geçerli bir e-posta adresi girin.", "error");
+      showStatus(t("badEmail"), "error");
       return;
     }
     var problem = Storage.passwordProblem(password);
@@ -124,41 +128,41 @@
       return;
     }
     setBusy(formRegister, true);
-    showStatus("Kayıt yapılıyor…");
+    showStatus(t("registering"));
     Storage.register(email, password, name).then(function (result) {
       setBusy(formRegister, false);
       if (!result.ok) {
-        showStatus(result.error || "Kayıt başarısız.", "error");
+        showStatus(result.error || t("registerFail"), "error");
         return;
       }
       Dom.qs("#kayit-sifre").value = "";
       renderUser(result.user);
-      showStatus("Kayıt tamamlandı. Hoş geldiniz!", "ok");
+      showStatus(t("registerOk"), "ok");
     });
   });
 
   Dom.qs("#simdi-esitle").addEventListener("click", function () {
     var button = Dom.qs("#simdi-esitle");
     button.disabled = true;
-    showStatus("Eşitleniyor…");
+    showStatus(t("syncing"));
     Storage.syncProgress().then(function () {
       return Storage.getCurrentUser();
     }).then(function (user) {
       button.disabled = false;
       if (!user) {
         renderUser(null);
-        showStatus("Oturum sona ermiş. Lütfen tekrar giriş yapın.", "error");
+        showStatus(t("sessionEnded"), "error");
         return;
       }
       renderUser(user);
       if (!navigator.onLine) {
-        showStatus("Çevrimdışısınız. İlerlemeniz bu cihazda saklanıyor.", "error");
+        showStatus(t("offline"), "error");
         return;
       }
-      showStatus("Eşitleme tamamlandı.", "ok");
+      showStatus(t("syncOk"), "ok");
     }).catch(function () {
       button.disabled = false;
-      showStatus("Eşitleme yapılamadı. Bağlantınızı kontrol edin.", "error");
+      showStatus(t("syncFail"), "error");
     });
   });
 
@@ -166,7 +170,7 @@
     Storage.logout().then(function () {
       renderUser(null);
       selectTab("login");
-      showStatus("Çıkış yapıldı. İlerlemeniz bu cihazda kalmaya devam eder.", "ok");
+      showStatus(t("loggedOut"), "ok");
     });
   });
 
@@ -174,7 +178,15 @@
     selectTab("register");
   }
 
-  Storage.getCurrentUser().then(function (user) {
-    renderUser(user);
-  });
+  function startAccount() {
+    Storage.getCurrentUser().then(function (user) {
+      renderUser(user);
+    });
+  }
+
+  if (global.EngLearnBoot) {
+    global.EngLearnBoot.ready(startAccount);
+  } else {
+    startAccount();
+  }
 })(window);

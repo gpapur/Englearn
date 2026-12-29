@@ -1,6 +1,6 @@
 # English Learn
 
-Türkçe konuşanlar için hazırlanmış A1 İngilizce öğrenme projesidir. Aynı ders içeriği hem sade bir web sitesinde hem de Android WebView uygulamasında kullanılır.
+Altı dil arasında çalışan çok dilli bir öğrenme sitesidir: Türkçe, İngilizce, Almanca, Arapça, Çince ve İspanyolca. Aynı ders içeriği hem sade bir web sitesinde hem de Android WebView uygulamasında kullanılır.
 
 Dersler hesap olmadan da çalışır. İsteğe bağlı giriş/kayıt ile ilerleme PHP/MySQL API üzerinden eşitlenebilir. API anahtarı veya dış CDN yoktur. Çevrimdışı ilerleme cihazdaki `localStorage` içinde tutulur.
 
@@ -20,7 +20,8 @@ Dersler hesap olmadan da çalışır. İsteğe bağlı giriş/kayıt ile ilerlem
 │   ├── account.html              # Giriş / kayıt
 │   ├── css/styles.css
 │   ├── js/                       # Güvenli DOM, depolama, ses, hesap, sayfa mantığı
-│   ├── data/units.js             # 10 ünite, kelimeler, kalıp cümleler ve alıştırmalar
+│   ├── data/units.js             # dilden bağımsız ünite iskeleti
+│   ├── data/lang/                # tr, en, de, ar, zh, es içerik dosyaları
 │   └── assets/icons/             # Yerel SVG ikonlar
 ├── server/                       # PHP/MySQL API (şifre içermez)
 │   ├── schema.sql
@@ -57,7 +58,7 @@ Telaffuz, tarayıcının `speechSynthesis` motorunu kullanır. Normal ve yavaş 
 
 ## Ders içeriği
 
-`web/data/units.js` içinde 10 ünite vardır:
+`web/data/units.js` ünite iskeletini tutar. Kelime, örnek cümle, kalıp cümle, başlık ve özet `web/data/lang/` altındaki dil dosyalarındadır. 10 ünite vardır:
 
 1. Tanışma ve Selamlaşma (A1)
 2. Günlük Rutin ve Zaman (A1)
@@ -70,7 +71,7 @@ Telaffuz, tarayıcının `speechSynthesis` motorunu kullanır. Normal ve yavaş 
 9. Hava Durumu ve Mevsimler (A2)
 10. Sağlık ve Vücut (A2)
 
-Her ünitede kısa Türkçe konu özeti, 24 kelime (iki örnek cümleli), 15 kalıp cümle ve 15 alıştırma bulunur. Alıştırmalar çoktan seçmeli, boşluk doldurma ve cümle kurma türündedir.
+Her ünitede 24 kelime (her dilde iki örnek cümle), 15 kalıp cümle ve seçilen dil çiftine göre üretilen 15 alıştırma bulunur. Varsayılan çift Türkçe → İngilizcedir. İlerleme hedef dile göre ayrı tutulur; İngilizce için eski `u1` kayıtları korunur.
 
 ## PHP/MySQL API
 

@@ -16,21 +16,40 @@
     return (synth.getVoices() || []).length > 0;
   }
 
+  function targetSpeechLang() {
+    if (global.EngLearnI18n) {
+      return global.EngLearnI18n.speechLang(global.EngLearnI18n.target());
+    }
+    return "en-US";
+  }
+
   function pickEnglishVoice() {
     var voices;
     var i;
     var voice;
+    var wanted = targetSpeechLang().toLowerCase();
+    var prefix = wanted.split("-")[0];
     if (!hasEngine()) {
       return null;
     }
     voices = synth.getVoices() || [];
     for (i = 0; i < voices.length; i += 1) {
       voice = voices[i];
-      if (voice.lang && voice.lang.toLowerCase().indexOf("en") === 0) {
+      if (voice.lang && voice.lang.toLowerCase() === wanted) {
         return voice;
       }
     }
-    return voices[0] || null;
+    for (i = 0; i < voices.length; i += 1) {
+      voice = voices[i];
+      if (voice.lang && voice.lang.toLowerCase().indexOf(prefix) === 0) {
+        return voice;
+      }
+    }
+    return null;
+  }
+
+  function hasTargetVoice() {
+    return Boolean(pickEnglishVoice());
   }
 
   function setRate(mode) {
@@ -59,7 +78,7 @@
     }
     stop();
     utterance = new global.SpeechSynthesisUtterance(String(text));
-    utterance.lang = "en-US";
+    utterance.lang = targetSpeechLang();
     utterance.rate = currentRate;
     utterance.pitch = 1;
     voice = pickEnglishVoice();
@@ -89,6 +108,7 @@
   global.EngLearnSpeech = {
     hasEngine: hasEngine,
     hasVoices: hasVoices,
+    hasTargetVoice: hasTargetVoice,
     setRate: setRate,
     getRate: getRate,
     speak: speak,

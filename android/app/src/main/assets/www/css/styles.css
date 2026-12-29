@@ -21,6 +21,8 @@
   --nav-h: 72px;
   --header-h: 64px;
   --font: "Segoe UI", Roboto, "Noto Sans", "Helvetica Neue", Arial, sans-serif;
+  --font-ar: "Noto Sans Arabic", "Segoe UI", Tahoma, sans-serif;
+  --font-zh: "Noto Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;
 }
 
 *,
@@ -34,6 +36,16 @@ body {
   margin: 0;
   padding: 0;
   min-height: 100%;
+}
+
+html.lang-ar,
+.text-ar {
+  font-family: var(--font-ar);
+}
+
+html.lang-zh,
+.text-zh {
+  font-family: var(--font-zh);
 }
 
 body {
@@ -58,7 +70,7 @@ a {
 
 .skip-link {
   position: absolute;
-  left: -999px;
+  inset-inline-start: -999px;
   top: 8px;
   background: var(--ink);
   color: #fff;
@@ -67,7 +79,7 @@ a {
 }
 
 .skip-link:focus {
-  left: 8px;
+  inset-inline-start: 8px;
 }
 
 .app-header {
@@ -596,6 +608,41 @@ input[type="text"] {
   .flashcard {
     min-height: 440px;
   }
+}
+
+.lang-picker {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  margin: 14px 0;
+}
+
+.lang-picker select {
+  min-width: 140px;
+}
+
+.pair-arrow {
+  font-weight: 700;
+}
+
+.lang-chip {
+  appearance: none;
+  border: 1px solid var(--line);
+  background: var(--card);
+  color: var(--teal-dark);
+  border-radius: 999px;
+  padding: 8px 12px;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+  min-height: 40px;
+}
+
+[dir="rtl"] .app-header,
+[dir="rtl"] .btn-row,
+[dir="rtl"] .unit-meta {
+  direction: rtl;
 }
 
 /* Hesap alanı ve giriş / kayıt arayüzü */

@@ -12,12 +12,22 @@
   var orderPicked = [];
   var orderBank = [];
 
+  function t(key) {
+    return window.EngLearnI18n ? window.EngLearnI18n.t(key) : key;
+  }
+
   function normalize(value) {
     return String(value || "")
       .trim()
       .toLowerCase()
-      .replace(/[.?!,;:"]/g, "")
+      .replace(/[.?!,;:"¿¡。？！，、]/g, "")
       .replace(/\s+/g, " ");
+  }
+
+  function sameTokens(picked, expected) {
+    var a = (picked || []).map(normalize).filter(Boolean);
+    var b = (expected || []).map(normalize).filter(Boolean);
+    return a.length === b.length && a.every(function (token, i) { return token === b[i]; });
   }
 
   function fillUnitSelect() {
@@ -26,7 +36,7 @@
     App.units().forEach(function (item) {
       select.appendChild(Dom.el("option", {
         value: item.id,
-        text: item.order + ". " + item.titleTr + " (" + item.level + ")"
+        text: item.order + ". " + item.title + " (" + item.level + ")"
       }));
     });
   }
@@ -34,10 +44,12 @@
   function renderScoreHint() {
     var saved = Storage.read().exerciseScores[unit.id];
     var box = Dom.qs("#skor-ozet");
+    var unitKey = unit.progressId || unit.id;
+    saved = Storage.read().exerciseScores[unitKey] || saved;
     if (saved) {
-      box.textContent = "Kayıtlı skor: " + saved.score + " / " + saved.total;
+      box.textContent = t("savedScore") + ": " + saved.score + " / " + saved.total;
     } else {
-      box.textContent = "Bu ünite için henüz skor kaydı yok.";
+      box.textContent = t("noScore");
     }
   }
 
@@ -45,13 +57,13 @@
     var card = Dom.qs("#soru-karti");
     Storage.saveExerciseScore(unit.id, score, unit.exercises.length);
     Dom.clear(card);
-    card.appendChild(Dom.el("h2", { text: "Alıştırma tamamlandı" }));
-    card.appendChild(Dom.el("p", { text: "Puanınız: " + score + " / " + unit.exercises.length }));
-    card.appendChild(Dom.el("p", { className: "muted", text: "Skor bu cihazda kaydedildi." }));
+    card.appendChild(Dom.el("h2", { text: t("quizDone") }));
+    card.appendChild(Dom.el("p", { text: t("yourScore") + ": " + score + " / " + unit.exercises.length }));
+    card.appendChild(Dom.el("p", { className: "muted", text: t("scoreSaved") }));
     card.appendChild(
       Dom.el("div", { className: "btn-row" }, [
-        Dom.el("button", { className: "btn btn-primary", type: "button", id: "yeniden-basla", text: "Yeniden çöz" }),
-        Dom.el("a", { className: "btn btn-secondary", href: "progress.html", text: "İlerlemeyi gör" })
+        Dom.el("button", { className: "btn btn-primary", type: "button", id: "yeniden-basla", text: t("retry") }),
+        Dom.el("a", { className: "btn btn-secondary", href: "progress.html", text: t("seeProgress") })
       ])
     );
     Dom.qs("#yeniden-basla").addEventListener("click", function () {
@@ -64,12 +76,12 @@
     var card = Dom.qs("#soru-karti");
     var box = Dom.el("div", {
       className: ok ? "feedback feedback-ok" : "feedback feedback-bad",
-      text: ok ? "Doğru!" : "Yanlış. Doğru yanıt: " + expected
+      text: ok ? t("correct") : t("wrong") + " " + expected
     });
     var next = Dom.el("button", {
       className: "btn btn-primary",
       type: "button",
-      text: index + 1 >= unit.exercises.length ? "Sonucu gör" : "Sonraki soru"
+      text: index + 1 >= unit.exercises.length ? t("seeResult") : t("nextQ")
     });
     card.appendChild(box);
     card.appendChild(next);
@@ -92,9 +104,13 @@
       "aria-label": "Kurulan cümle"
     });
     var bank = Dom.el("div", { className: "order-bank", id: "sira-kelimeler" });
-    var undo = Dom.el("button", { className: "btn btn-ghost", type: "button", text: "Geri al" });
-    var clear = Dom.el("button", { className: "btn btn-ghost", type: "button", text: "Temizle" });
-    var check = Dom.el("button", { className: "btn btn-primary", type: "button", text: "Kontrol et" });
+    var undo = Dom.el("button", { className: "btn btn-ghost", type: "button", text: t("undo") });
+    var clear = Dom.el("button", { className: "btn btn-ghost", type: "button", text: t("clear") });
+    var check = Dom.el("button", { className: "btn btn-primary", type: "button", text: t("check") });
+    if (window.EngLearnI18n) {
+      window.EngLearnI18n.markTarget(built, window.EngLearnI18n.target());
+      window.EngLearnI18n.markTarget(bank, window.EngLearnI18n.target());
+    }
 
     orderPicked = [];
     orderBank = exercise.words.map(function (word, i) {
@@ -105,7 +121,7 @@
       Dom.clear(built);
       Dom.clear(bank);
       if (!orderPicked.length) {
-        built.appendChild(Dom.el("span", { className: "muted", text: "Kelimelere dokunarak cümleyi kurun." }));
+        built.appendChild(Dom.el("span", { className: "muted", text: t("orderEmpty") }));
       }
       orderPicked.forEach(function (item) {
         built.appendChild(Dom.el("span", { className: "order-chip is-picked", text: item.word }));
@@ -155,8 +171,10 @@
         return;
       }
       locked = true;
-      sentence = orderPicked.map(function (item) { return item.word; }).join(" ");
-      ok = normalize(sentence) === normalize(exercise.answer);
+      sentence = orderPicked.map(function (item) { return item.word; });
+      ok = exercise.answerTokens
+        ? sameTokens(sentence, exercise.answerTokens)
+        : normalize(sentence.join(" ")) === normalize(exercise.answer);
       if (ok) {
         score += 1;
       }
@@ -176,7 +194,7 @@
       }
     });
 
-    card.appendChild(Dom.el("p", { className: "muted", text: "Karışık kelimeleri doğru sıraya dizin." }));
+    card.appendChild(Dom.el("p", { className: "muted", text: t("orderHelp") }));
     card.appendChild(built);
     card.appendChild(bank);
     card.appendChild(Dom.el("div", { className: "btn-row" }, [undo, clear, check]));
@@ -189,13 +207,20 @@
     var input;
     var submit;
     Dom.clear(card);
-    card.appendChild(Dom.el("p", { className: "muted", text: "Soru " + (index + 1) + " / " + unit.exercises.length }));
-    card.appendChild(Dom.el("h2", { text: exercise.prompt }));
+    var promptNode = Dom.el("h2", { text: exercise.prompt });
+    card.appendChild(Dom.el("p", { className: "muted", text: t("question") + " " + (index + 1) + " / " + unit.exercises.length }));
+    if (exercise.promptLang && window.EngLearnI18n) {
+      window.EngLearnI18n.markTarget(promptNode, exercise.promptLang);
+    }
+    card.appendChild(promptNode);
 
     if (exercise.type === "choice") {
       var list = Dom.el("div", { className: "choice-list" });
       exercise.options.forEach(function (option) {
         var btn = Dom.el("button", { className: "choice", type: "button", text: option });
+        if (exercise.answerLang && window.EngLearnI18n) {
+          window.EngLearnI18n.markTarget(btn, exercise.answerLang);
+        }
         btn.addEventListener("click", function () {
           var ok;
           if (locked) {
@@ -223,7 +248,7 @@
       renderOrder(card, exercise);
     } else {
       if (exercise.hint) {
-        card.appendChild(Dom.el("p", { className: "muted", text: "İpucu: " + exercise.hint }));
+        card.appendChild(Dom.el("p", { className: "muted", text: t("hint") + ": " + exercise.hint }));
       }
       input = Dom.el("input", {
         type: "text",
@@ -231,7 +256,7 @@
         autocomplete: "off",
         "aria-label": "Boşluk yanıtı"
       });
-      submit = Dom.el("button", { className: "btn btn-primary", type: "button", text: "Kontrol et" });
+      submit = Dom.el("button", { className: "btn btn-primary", type: "button", text: t("check") });
       submit.addEventListener("click", function () {
         var ok;
         if (locked) {
@@ -268,7 +293,7 @@
     renderQuestion();
   }
 
-  document.addEventListener("DOMContentLoaded", function () {
+  window.EngLearnBoot.ready(function () {
     var requested = App.queryParam("unit") || Storage.read().lastUnitId || "u1";
     App.setActiveNav("quiz");
     fillUnitSelect();
