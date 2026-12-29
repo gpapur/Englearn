@@ -89,6 +89,10 @@
     back.appendChild(Dom.el("p", { className: "word-en", text: word.tr }));
     back.appendChild(Dom.el("p", { className: "example", text: word.exampleEn }));
     back.appendChild(Dom.el("p", { className: "example", text: word.exampleTr }));
+    if (word.example2En) {
+      back.appendChild(Dom.el("p", { className: "example", text: word.example2En }));
+      back.appendChild(Dom.el("p", { className: "example", text: word.example2Tr }));
+    }
 
     counter.textContent = "Kart " + (index + 1) + " / " + unit.words.length;
     quizLink.href = "exercises.html?unit=" + encodeURIComponent(unit.id);

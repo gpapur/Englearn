@@ -9,11 +9,14 @@
   var index = 0;
   var score = 0;
   var locked = false;
+  var orderPicked = [];
+  var orderBank = [];
 
   function normalize(value) {
     return String(value || "")
       .trim()
       .toLowerCase()
+      .replace(/[.?!,;:"]/g, "")
       .replace(/\s+/g, " ");
   }
 
@@ -21,7 +24,10 @@
     var select = Dom.qs("#unite-sec");
     Dom.clear(select);
     App.units().forEach(function (item) {
-      select.appendChild(Dom.el("option", { value: item.id, text: item.order + ". " + item.titleTr }));
+      select.appendChild(Dom.el("option", {
+        value: item.id,
+        text: item.order + ". " + item.titleTr + " (" + item.level + ")"
+      }));
     });
   }
 
@@ -78,6 +84,105 @@
     });
   }
 
+  function renderOrder(card, exercise) {
+    var built = Dom.el("div", {
+      className: "order-built",
+      id: "sira-cumle",
+      tabindex: "0",
+      "aria-label": "Kurulan cümle"
+    });
+    var bank = Dom.el("div", { className: "order-bank", id: "sira-kelimeler" });
+    var undo = Dom.el("button", { className: "btn btn-ghost", type: "button", text: "Geri al" });
+    var clear = Dom.el("button", { className: "btn btn-ghost", type: "button", text: "Temizle" });
+    var check = Dom.el("button", { className: "btn btn-primary", type: "button", text: "Kontrol et" });
+
+    orderPicked = [];
+    orderBank = exercise.words.map(function (word, i) {
+      return { word: word, key: String(i), used: false };
+    });
+
+    function paint() {
+      Dom.clear(built);
+      Dom.clear(bank);
+      if (!orderPicked.length) {
+        built.appendChild(Dom.el("span", { className: "muted", text: "Kelimelere dokunarak cümleyi kurun." }));
+      }
+      orderPicked.forEach(function (item) {
+        built.appendChild(Dom.el("span", { className: "order-chip is-picked", text: item.word }));
+      });
+      orderBank.forEach(function (item) {
+        var btn = Dom.el("button", {
+          className: "order-chip",
+          type: "button",
+          text: item.word
+        });
+        btn.disabled = item.used || locked;
+        btn.addEventListener("click", function () {
+          if (locked || item.used) {
+            return;
+          }
+          item.used = true;
+          orderPicked.push(item);
+          paint();
+        });
+        bank.appendChild(btn);
+      });
+    }
+
+    undo.addEventListener("click", function () {
+      var last;
+      if (locked || !orderPicked.length) {
+        return;
+      }
+      last = orderPicked.pop();
+      last.used = false;
+      paint();
+    });
+    clear.addEventListener("click", function () {
+      if (locked) {
+        return;
+      }
+      orderPicked = [];
+      orderBank.forEach(function (item) {
+        item.used = false;
+      });
+      paint();
+    });
+    check.addEventListener("click", function () {
+      var sentence;
+      var ok;
+      if (locked) {
+        return;
+      }
+      locked = true;
+      sentence = orderPicked.map(function (item) { return item.word; }).join(" ");
+      ok = normalize(sentence) === normalize(exercise.answer);
+      if (ok) {
+        score += 1;
+      }
+      undo.disabled = true;
+      clear.disabled = true;
+      check.disabled = true;
+      paint();
+      showFeedback(ok, exercise.answer);
+    });
+    built.addEventListener("keydown", function (event) {
+      if (event.key === "Backspace") {
+        event.preventDefault();
+        undo.click();
+      } else if (event.key === "Enter") {
+        event.preventDefault();
+        check.click();
+      }
+    });
+
+    card.appendChild(Dom.el("p", { className: "muted", text: "Karışık kelimeleri doğru sıraya dizin." }));
+    card.appendChild(built);
+    card.appendChild(bank);
+    card.appendChild(Dom.el("div", { className: "btn-row" }, [undo, clear, check]));
+    paint();
+  }
+
   function renderQuestion() {
     var card = Dom.qs("#soru-karti");
     var exercise = unit.exercises[index];
@@ -114,6 +219,8 @@
         list.appendChild(btn);
       });
       card.appendChild(list);
+    } else if (exercise.type === "order") {
+      renderOrder(card, exercise);
     } else {
       if (exercise.hint) {
         card.appendChild(Dom.el("p", { className: "muted", text: "İpucu: " + exercise.hint }));
@@ -138,6 +245,12 @@
         input.disabled = true;
         submit.disabled = true;
         showFeedback(ok, exercise.answer);
+      });
+      input.addEventListener("keydown", function (event) {
+        if (event.key === "Enter") {
+          event.preventDefault();
+          submit.click();
+        }
       });
       card.appendChild(input);
       card.appendChild(Dom.el("div", { className: "btn-row" }, [submit]));

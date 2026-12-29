@@ -362,8 +362,61 @@ input[type="text"] {
   margin: 8px 0 14px;
 }
 
+.word-detail,
+.sentence-card {
+  margin-bottom: 12px;
+}
+
+.word-detail h3,
+.sentence-en {
+  margin: 0 0 6px;
+  font-size: 1.15rem;
+}
+
+.speak-mini {
+  min-height: 40px;
+  padding: 8px 12px;
+}
+
+.order-built,
+.order-bank {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  min-height: 52px;
+  padding: 10px;
+  border: 1px dashed var(--line);
+  border-radius: 12px;
+  margin: 10px 0;
+  background: #fff;
+}
+
+.order-chip {
+  appearance: none;
+  border: 1px solid var(--line);
+  background: var(--teal-soft);
+  color: var(--teal-dark);
+  border-radius: 999px;
+  padding: 8px 12px;
+  font: inherit;
+  font-weight: 650;
+  cursor: pointer;
+  min-height: 40px;
+}
+
+.order-chip.is-picked {
+  background: var(--gold-soft);
+  color: #7a5410;
+  cursor: default;
+}
+
+.order-chip:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
 .flashcard {
-  min-height: 280px;
+  min-height: 420px;
   padding: 22px 18px;
   text-align: center;
   cursor: pointer;
@@ -388,6 +441,7 @@ input[type="text"] {
   display: flex;
   flex-direction: column;
   justify-content: center;
+  overflow: auto;
 }
 
 .word-en {
@@ -540,7 +594,7 @@ input[type="text"] {
   }
 
   .flashcard {
-    min-height: 320px;
+    min-height: 440px;
   }
 }
 

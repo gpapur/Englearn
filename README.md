@@ -20,7 +20,7 @@ Dersler hesap olmadan da çalışır. İsteğe bağlı giriş/kayıt ile ilerlem
 │   ├── account.html              # Giriş / kayıt
 │   ├── css/styles.css
 │   ├── js/                       # Güvenli DOM, depolama, ses, hesap, sayfa mantığı
-│   ├── data/units.js             # 5 ünite, kelimeler ve alıştırmalar
+│   ├── data/units.js             # 10 ünite, kelimeler, kalıp cümleler ve alıştırmalar
 │   └── assets/icons/             # Yerel SVG ikonlar
 ├── server/                       # PHP/MySQL API (şifre içermez)
 │   ├── schema.sql
@@ -47,9 +47,9 @@ Tarayıcıda `http://127.0.0.1:8080` adresini açın.
 Sayfalar:
 
 - Ana sayfa: tanıtım, genel ilerleme, sıradaki üniteye hızlı başlama
-- Dersler: 5 A1 ünitesi, kelime/alıştırma sayısı, tamamlanma durumu
-- Kartlar: çevirme, okunuş, Türkçe anlam, örnek cümle, Öğrendim / Tekrar Et
-- Alıştırma: çoktan seçmeli ve boşluk doldurma, anlık geri bildirim, puan kaydı
+- Dersler: 10 ünite, kelime/cümle/alıştırma sayısı, tamamlanma durumu, ünite ayrıntısı
+- Kartlar: çevirme, okunuş, Türkçe anlam, iki örnek cümle, Öğrendim / Tekrar Et
+- Alıştırma: çoktan seçmeli, boşluk doldurma ve cümle kurma, anlık geri bildirim, puan kaydı
 - İlerleme: tamamlanan üniteler, öğrenilen kelimeler, skorlar, sıfırlama
 - Hesap: giriş, kayıt, çıkış ve isteğe bağlı ilerleme eşitlemesi
 
@@ -57,15 +57,20 @@ Telaffuz, tarayıcının `speechSynthesis` motorunu kullanır. Normal ve yavaş 
 
 ## Ders içeriği
 
-`web/data/units.js` içinde A1 seviyesinde beş ünite vardır:
+`web/data/units.js` içinde 10 ünite vardır:
 
-1. Tanışma ve Selamlaşma
-2. Günlük Rutin ve Zaman
-3. Aile ve İnsanlar
-4. Yiyecek, İçecek ve Alışveriş
-5. Yerler, Yönler ve Ulaşım
+1. Tanışma ve Selamlaşma (A1)
+2. Günlük Rutin ve Zaman (A1)
+3. Aile ve İnsanlar (A1)
+4. Yiyecek, İçecek ve Alışveriş (A1)
+5. Yerler, Yönler ve Ulaşım (A1)
+6. Ev ve Odalar (A1)
+7. Okul ve Dersler (A1)
+8. Hobiler ve Serbest Zaman (A1)
+9. Hava Durumu ve Mevsimler (A2)
+10. Sağlık ve Vücut (A2)
 
-Her ünitede kısa Türkçe konu özeti, en az 10 kelime (İngilizce, okunuş ipucu, Türkçe anlam, İngilizce ve Türkçe örnek cümle) ve en az 5 etkileşimli alıştırma bulunur.
+Her ünitede kısa Türkçe konu özeti, 24 kelime (iki örnek cümleli), 15 kalıp cümle ve 15 alıştırma bulunur. Alıştırmalar çoktan seçmeli, boşluk doldurma ve cümle kurma türündedir.
 
 ## PHP/MySQL API
 
