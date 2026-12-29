@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' blob: data:; font-src 'self'; connect-src 'self'; media-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self';">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <meta name="description" content="6 Dil hesabına giriş yapın veya kayıt olun; ilerlemeniz cihazlar arasında eşitlenir.">
+  <meta property="og:title" content="6 Dil">
+  <meta property="og:description" content="Altı dil arasında kelime kartları, kalıp cümleler ve alıştırmalar.">
+  <meta property="og:url" content="https://gurcanhoca.com/6dil/">
+  <meta property="og:image" content="https://gurcanhoca.com/6dil/assets/og-image.png">
+  <meta property="og:type" content="website">
+  <meta name="twitter:card" content="summary_large_image">
+  <title>6 Dil — Hesap</title>
+  <link rel="icon" href="favicon.svg?v=20261229c" type="image/svg+xml">
+  <link rel="stylesheet" href="css/styles.css?v=20261229c">
+</head>
+<body>
+  <a class="skip-link" href="#icerik" data-i18n="skip">İçeriğe geç</a>
+  <header class="app-header">
+    <a class="brand" href="index.html">
+      <span class="brand-mark"><img src="assets/icons/logo.svg" alt=""></span>
+      <span class="brand-text">
+        <strong>6 Dil</strong>
+        <span data-i18n="brandSub">Çok dilli öğrenme</span>
+      </span>
+    </a>
+    <div class="account-slot" id="hesap-alani" aria-live="polite"></div>
+  </header>
+
+  <main id="icerik" class="page">
+    <h1 class="page-title" data-i18n="account">Hesabım</h1>
+    <p class="muted" data-i18n="accountLead">Giriş yaparsanız ilerlemeniz sunucuya kaydedilir.</p>
+
+    <p id="hesap-durum" class="account-message" role="status" aria-live="polite" hidden></p>
+
+    <section class="card account-card" id="oturum-yok">
+      <div class="account-tabs" role="tablist" aria-label="Giriş veya kayıt">
+        <button type="button" class="account-tab is-active" id="sekme-giris" role="tab" aria-selected="true" aria-controls="form-giris" data-i18n="login">Giriş Yap</button>
+        <button type="button" class="account-tab" id="sekme-kayit" role="tab" aria-selected="false" aria-controls="form-kayit" data-i18n="register">Kayıt Ol</button>
+      </div>
+
+      <form id="form-giris" class="account-form" role="tabpanel" aria-labelledby="sekme-giris" novalidate>
+        <label for="giris-eposta" data-i18n="email">E-posta</label>
+        <input type="email" id="giris-eposta" name="email" autocomplete="username" inputmode="email" required>
+
+        <label for="giris-sifre" data-i18n="password">Şifre</label>
+        <input type="password" id="giris-sifre" name="password" autocomplete="current-password" required>
+
+        <button type="submit" class="btn btn-primary" id="giris-gonder" data-i18n="login">Giriş Yap</button>
+      </form>
+
+      <form id="form-kayit" class="account-form" role="tabpanel" aria-labelledby="sekme-kayit" novalidate hidden>
+        <label for="kayit-ad" data-i18n="displayName">Görünen ad</label>
+        <input type="text" id="kayit-ad" name="display_name" autocomplete="nickname" maxlength="80" required>
+
+        <label for="kayit-eposta" data-i18n="email">E-posta</label>
+        <input type="email" id="kayit-eposta" name="email" autocomplete="username" inputmode="email" required>
+
+        <label for="kayit-sifre" data-i18n="password">Şifre</label>
+        <input type="password" id="kayit-sifre" name="password" autocomplete="new-password" aria-describedby="sifre-kurali" required>
+        <p class="hint" id="sifre-kurali" data-i18n="passwordRule">Şifre en az 8 karakter olmalı ve en az bir harf ile bir rakam içermelidir.</p>
+
+        <button type="submit" class="btn btn-primary" id="kayit-gonder" data-i18n="register">Kayıt Ol</button>
+      </form>
+    </section>
+
+    <section class="card account-card" id="oturum-var" hidden>
+      <h2 class="section-title" data-i18n="sessionOpen">Oturum açık</h2>
+      <dl class="account-details">
+        <dt data-i18n="username">Kullanıcı adı</dt>
+        <dd id="hesap-ad">—</dd>
+        <dt data-i18n="email">E-posta</dt>
+        <dd id="hesap-eposta">—</dd>
+        <dt data-i18n="lastSync">Son eşitleme</dt>
+        <dd id="hesap-esitleme" data-i18n="neverSync">Henüz eşitlenmedi</dd>
+      </dl>
+      <div class="btn-row">
+        <button type="button" class="btn btn-primary" id="simdi-esitle" data-i18n="syncNow">Şimdi Eşitle</button>
+        <button type="button" class="btn btn-ghost" id="cikis-yap" data-i18n="logoutFull">Çıkış Yap</button>
+      </div>
+    </section>
+  </main>
+
+  <nav class="bottom-nav" aria-label="Ana menü">
+    <a class="nav-link" data-page="home" href="index.html"><img src="assets/icons/home.svg" alt=""><span data-i18n="navHome">Ana Sayfa</span></a>
+    <a class="nav-link" data-page="lessons" href="lessons.html"><img src="assets/icons/lessons.svg" alt=""><span data-i18n="navLessons">Dersler</span></a>
+    <a class="nav-link" data-page="cards" href="flashcards.html"><img src="assets/icons/cards.svg" alt=""><span data-i18n="navCards">Kartlar</span></a>
+    <a class="nav-link" data-page="quiz" href="exercises.html"><img src="assets/icons/quiz.svg" alt=""><span data-i18n="navQuiz">Alıştırma</span></a>
+    <a class="nav-link" data-page="progress" href="progress.html"><img src="assets/icons/progress.svg" alt=""><span data-i18n="navProgress">İlerleme</span></a>
+  </nav>
+
+  <script src="js/boot.js?v=20261229c"></script>
+  <script src="data/units.js?v=20261229c"></script>
+  <script src="js/i18n.js?v=20261229c"></script>
+  <script src="js/i18n-extra.js?v=20261229c"></script>
+  <script src="js/dom.js?v=20261229c"></script>
+  <script src="js/content.js?v=20261229c"></script>
+  <script src="js/storage.js?v=20261229c"></script>
+  <script src="js/app.js?v=20261229c"></script>
+  <script src="js/account.js?v=20261229c"></script>
+</body>
+</html>

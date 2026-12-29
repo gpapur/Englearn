@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="6 Dil">
+  <rect width="64" height="64" rx="16" fill="#1E2A78"/>
+  <circle cx="32" cy="8" r="3.2" fill="#E23D4A"/>
+  <circle cx="52" cy="18" r="3.2" fill="#2F6BFF"/>
+  <circle cx="52" cy="46" r="3.2" fill="#E0A100"/>
+  <circle cx="32" cy="56" r="3.2" fill="#12966A"/>
+  <circle cx="12" cy="46" r="3.2" fill="#D63384"/>
+  <circle cx="12" cy="18" r="3.2" fill="#F07828"/>
+  <path d="M39.5 18.5c-8.8.4-14.2 6.2-14.2 14.6 0 7.4 4.6 12.2 11.2 12.2 6.2 0 10.6-4.2 10.6-10.1 0-5.6-3.8-9.4-9.2-9.4-2.2 0-4 .7-5.3 1.9.8-4.4 3.8-7.2 8.4-7.6l-1.5-1.6zm-2.8 14.2c3.2 0 5.4 2.2 5.4 5.4s-2.3 5.5-5.5 5.5-5.5-2.3-5.5-5.5 2.3-5.4 5.6-5.4z" fill="#FFFFFF"/>
+</svg>

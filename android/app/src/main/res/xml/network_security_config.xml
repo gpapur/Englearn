@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  English Learn ağ güvenlik yapılandırması
+
+  - cleartextTrafficPermitted="false": HTTP (şifresiz) trafik kapalıdır.
+  - Yalnızca sistem güven deposundaki HTTPS sertifikaları kabul edilir.
+  - Tüm sertifikaları körü körüne kabul eden özel TrustManager yoktur.
+  - Kullanıcı tarafından yüklenen CA sertifikaları güvenilir sayılmaz.
+
+  MEB / Fatih ağı notu:
+  Okul ağlarında TLS denetimi (SSL inspection) yapan ara sunucular görülebilir.
+  Bu durumda cihazın sistem deposuna kurumun resmi CA sertifikası yöneticiler
+  tarafından yüklenmiş olmalıdır. Uygulama, bilinmeyen veya hatalı sertifikayı
+  yok saymaz ve kullanıcıya "yine de devam et" seçeneği sunmaz.
+  Uygulama ders içeriğini ağdan çekmez; Fatih ağında dış kaynak engeli
+  öğrenmeyi durdurmaz. Ağ yalnızca cihazın genel HTTPS politikası içindir.
+-->
+<network-security-config>
+    <base-config cleartextTrafficPermitted="false">
+        <trust-anchors>
+            <certificates src="system" />
+        </trust-anchors>
+    </base-config>
+</network-security-config>
