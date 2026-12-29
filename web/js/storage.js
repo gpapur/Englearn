@@ -164,17 +164,42 @@
       hasLetter = /[A-Za-z]/.test(value);
     }
     if (value.length < 8) {
-      return "Şifre en az 8 karakter olmalı.";
+      return global.EngLearnI18n ? global.EngLearnI18n.t("passLen") : "Şifre en az 8 karakter olmalı.";
     }
     if (!hasLetter || !/[0-9]/.test(value)) {
-      return "Şifre en az bir harf ve bir rakam içermeli.";
+      return global.EngLearnI18n ? global.EngLearnI18n.t("passMix") : "Şifre en az bir harf ve bir rakam içermeli.";
     }
     return null;
   }
 
+  function currentTarget() {
+    return global.EngLearnI18n ? global.EngLearnI18n.target() : "en";
+  }
+
+  function progressWordId(wordId) {
+    var target = currentTarget();
+    var id = String(wordId || "");
+    if (target === "en" || /^(tr|de|ar|zh|es)-/.test(id)) {
+      return id;
+    }
+    return target + "-" + id;
+  }
+
+  function progressUnitId(unitId) {
+    var target = currentTarget();
+    var id = String(unitId || "u1");
+    if (target === "en" || /^(tr|de|ar|zh|es)-/.test(id)) {
+      return id;
+    }
+    return target + "-" + id;
+  }
+
   function unitOfWord(wordId) {
-    var match = /^((?:u)\d+)/.exec(String(wordId));
-    return match ? match[1] : "u1";
+    var match = /^(?:(tr|en|de|ar|zh|es)-)?(u\d+)/.exec(String(wordId));
+    if (!match) {
+      return "u1";
+    }
+    return match[1] ? match[1] + "-" + match[2] : match[2];
   }
 
   function scoreValue(entry) {
@@ -342,6 +367,7 @@
 
   function markLearned(wordId) {
     var state = read();
+    wordId = progressWordId(wordId);
     state.learnedWords[wordId] = true;
     delete state.reviewWords[wordId];
     write(state);
@@ -351,6 +377,7 @@
 
   function markReview(wordId) {
     var state = read();
+    wordId = progressWordId(wordId);
     state.reviewWords[wordId] = true;
     delete state.learnedWords[wordId];
     write(state);
@@ -360,6 +387,7 @@
 
   function saveExerciseScore(unitId, score, total) {
     var state = read();
+    unitId = progressUnitId(unitId);
     state.exerciseScores[unitId] = {
       score: score,
       total: total,
@@ -383,6 +411,29 @@
     return state;
   }
 
+  function resetTarget() {
+    var state = read();
+    var target = currentTarget();
+    Object.keys(state.learnedWords).forEach(function (id) {
+      if (target === "en" ? /^u\d+-w\d+$/.test(id) : id.indexOf(target + "-") === 0) {
+        delete state.learnedWords[id];
+      }
+    });
+    Object.keys(state.reviewWords).forEach(function (id) {
+      if (target === "en" ? /^u\d+-w\d+$/.test(id) : id.indexOf(target + "-") === 0) {
+        delete state.reviewWords[id];
+      }
+    });
+    Object.keys(state.exerciseScores).forEach(function (id) {
+      if (target === "en" ? /^u\d+$/.test(id) : id.indexOf(target + "-") === 0) {
+        delete state.exerciseScores[id];
+      }
+    });
+    write(state);
+    schedulePush();
+    return state;
+  }
+
   function reset() {
     write(emptyState());
     if (cachedUser() && online()) {
@@ -395,13 +446,22 @@
   }
 
   function learnedCount(state) {
-    return Object.keys(state.learnedWords).length;
+    var target = currentTarget();
+    return Object.keys(state.learnedWords).filter(function (id) {
+      if (!state.learnedWords[id]) {
+        return false;
+      }
+      if (target === "en") {
+        return /^u\d+-w\d+$/.test(id);
+      }
+      return id.indexOf(target + "-") === 0;
+    }).length;
   }
 
   function unitLearnedCount(unit, state) {
     var count = 0;
     unit.words.forEach(function (word) {
-      if (state.learnedWords[word.id]) {
+      if (state.learnedWords[word.progressId || progressWordId(word.id)]) {
         count += 1;
       }
     });
@@ -410,13 +470,13 @@
 
   function isUnitComplete(unit, state) {
     var learned = unitLearnedCount(unit, state) === unit.words.length;
-    var score = state.exerciseScores[unit.id];
+    var score = state.exerciseScores[unit.progressId || progressUnitId(unit.id)];
     return Boolean(learned && score && score.total > 0);
   }
 
   function unitProgressRatio(unit, state) {
     var wordPart = unit.words.length ? unitLearnedCount(unit, state) / unit.words.length : 0;
-    var quizPart = state.exerciseScores[unit.id] ? 1 : 0;
+    var quizPart = state.exerciseScores[unit.progressId || progressUnitId(unit.id)] ? 1 : 0;
     return (wordPart + quizPart) / 2;
   }
 
@@ -561,6 +621,7 @@
     saveExerciseScore: saveExerciseScore,
     setLastUnit: setLastUnit,
     reset: reset,
+    resetTarget: resetTarget,
     learnedCount: learnedCount,
     unitLearnedCount: unitLearnedCount,
     isUnitComplete: isUnitComplete,

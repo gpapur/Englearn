@@ -10,24 +10,24 @@
   <link rel="stylesheet" href="css/styles.css">
 </head>
 <body>
-  <a class="skip-link" href="#icerik">İçeriğe geç</a>
+  <a class="skip-link" href="#icerik" data-i18n="skip">İçeriğe geç</a>
   <header class="app-header">
     <a class="brand" href="index.html">
       <span class="brand-mark"><img src="assets/icons/logo.svg" alt=""></span>
       <span class="brand-text">
         <strong>English Learn</strong>
-        <span>Ünite alıştırmaları</span>
+        <span data-i18n="brandSub">Çok dilli öğrenme</span>
       </span>
     </a>
     <div class="account-slot" id="hesap-alani" aria-live="polite"></div>
   </header>
 
   <main id="icerik" class="page">
-    <h1 class="page-title">Alıştırmalar</h1>
-    <p class="lead">Çoktan seçmeli, boşluk doldurma ve cümle kurma sorularıyla üniteyi pekiştirin. Her yanıttan sonra anlık geri bildirim görürsünüz.</p>
+    <h1 class="page-title" data-i18n="quizTitle">Alıştırmalar</h1>
+    <p class="lead" data-i18n="quizLead">Alıştırmalarla üniteyi pekiştirin.</p>
 
     <div class="toolbar">
-      <label for="unite-sec">Ünite</label>
+      <label for="unite-sec" data-i18n="unit">Ünite</label>
       <select id="unite-sec"></select>
     </div>
 
@@ -36,15 +36,19 @@
   </main>
 
   <nav class="bottom-nav" aria-label="Ana menü">
-    <a class="nav-link" data-page="home" href="index.html"><img src="assets/icons/home.svg" alt="">Ana Sayfa</a>
-    <a class="nav-link" data-page="lessons" href="lessons.html"><img src="assets/icons/lessons.svg" alt="">Dersler</a>
-    <a class="nav-link" data-page="cards" href="flashcards.html"><img src="assets/icons/cards.svg" alt="">Kartlar</a>
-    <a class="nav-link" data-page="quiz" href="exercises.html"><img src="assets/icons/quiz.svg" alt="">Alıştırma</a>
-    <a class="nav-link" data-page="progress" href="progress.html"><img src="assets/icons/progress.svg" alt="">İlerleme</a>
+    <a class="nav-link" data-page="home" href="index.html"><img src="assets/icons/home.svg" alt=""><span data-i18n="navHome">Ana Sayfa</span></a>
+    <a class="nav-link" data-page="lessons" href="lessons.html"><img src="assets/icons/lessons.svg" alt=""><span data-i18n="navLessons">Dersler</span></a>
+    <a class="nav-link" data-page="cards" href="flashcards.html"><img src="assets/icons/cards.svg" alt=""><span data-i18n="navCards">Kartlar</span></a>
+    <a class="nav-link" data-page="quiz" href="exercises.html"><img src="assets/icons/quiz.svg" alt=""><span data-i18n="navQuiz">Alıştırma</span></a>
+    <a class="nav-link" data-page="progress" href="progress.html"><img src="assets/icons/progress.svg" alt=""><span data-i18n="navProgress">İlerleme</span></a>
   </nav>
 
   <script src="data/units.js"></script>
+  <script src="js/i18n.js"></script>
+  <script src="js/i18n-extra.js"></script>
   <script src="js/dom.js"></script>
+  <script src="js/content.js"></script>
+  <script src="js/boot.js"></script>
   <script src="js/storage.js"></script>
   <script src="js/app.js"></script>
   <script src="js/exercises.js"></script>

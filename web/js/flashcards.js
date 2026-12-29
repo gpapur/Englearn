@@ -10,11 +10,13 @@
   var index = 0;
   var flipped = false;
 
+  function t(key) { return window.EngLearnI18n.t(key); }
+
   function fillUnitSelect() {
     var select = Dom.qs("#unite-sec");
     Dom.clear(select);
     App.units().forEach(function (item) {
-      select.appendChild(Dom.el("option", { value: item.id, text: item.order + ". " + item.titleTr }));
+      select.appendChild(Dom.el("option", { value: item.id, text: item.order + ". " + item.title }));
     });
   }
 
@@ -29,39 +31,39 @@
     Dom.clear(panel);
     Dom.clear(fallback);
 
-    if (Speech.hasEngine() && Speech.hasVoices()) {
+    if (Speech.hasEngine() && Speech.hasTargetVoice && Speech.hasTargetVoice()) {
       fallback.classList.add("hidden");
       speakBtn = Dom.el("button", { className: "btn btn-primary", type: "button", id: "telaffuz-cal" }, [
         Dom.el("img", { className: "icon-inline", src: "assets/icons/speaker-light.svg", alt: "" }),
-        "Telaffuzu dinle"
+        t("listenWord")
       ]);
       speakBtn.addEventListener("click", function () {
-        Speech.speak(word.en);
+        Speech.speak(word.target);
       });
-      panel.appendChild(Dom.el("p", { text: "Cihazınızdaki İngilizce ses motoru ile telaffuz çalınır. İnternet gerekmez." }));
+      panel.appendChild(Dom.el("p", { text: t("speechOk") }));
       panel.appendChild(speakBtn);
     } else {
       fallback.classList.remove("hidden");
       if (Speech.hasEngine()) {
         speakBtn = Dom.el("button", { className: "btn btn-secondary", type: "button", id: "telaffuz-cal" }, [
           Dom.el("img", { className: "icon-inline", src: "assets/icons/speaker.svg", alt: "" }),
-          "Telaffuzu dene"
+          t("tryWord")
         ]);
         speakBtn.addEventListener("click", function () {
-          Speech.speak(word.en, function (ok) {
+          Speech.speak(word.target, function (ok) {
             if (!ok) {
               fallback.classList.remove("hidden");
             }
           });
         });
-        panel.appendChild(Dom.el("p", { text: "Ses motoru yanıt vermedi veya yüklü ses bulunamadı. Okunuş ipucunu kullanın." }));
+        panel.appendChild(Dom.el("p", { text: t("speechTry") }));
         panel.appendChild(speakBtn);
       } else {
-        panel.appendChild(Dom.el("p", { text: "Bu cihazda konuşma motoru bulunamadı. Okunuş ipucunu kullanın." }));
+        panel.appendChild(Dom.el("p", { text: t("speechNone") }));
       }
-      fallback.appendChild(Dom.el("strong", { text: "Görsel / fonetik yedek" }));
-      fallback.appendChild(Dom.el("p", { className: "phonetic", text: word.phonetic }));
-      fallback.appendChild(Dom.el("p", { text: "Kelimeyi yüksek sesle, heceleri yavaşça okuyarak tekrar edin: " + word.en }));
+      fallback.appendChild(Dom.el("strong", { text: t("speechFallback") }));
+      fallback.appendChild(Dom.el("p", { className: "phonetic", text: word.reading || word.target }));
+      fallback.appendChild(Dom.el("p", { text: t("speechRepeat") + ": " + word.target }));
     }
   }
 
@@ -79,30 +81,38 @@
     card.classList.remove("is-flipped");
 
     Dom.clear(front);
-    front.appendChild(Dom.el("p", { className: "muted", text: unit.titleTr }));
-    front.appendChild(Dom.el("p", { className: "word-en", text: word.en }));
-    front.appendChild(Dom.el("p", { className: "phonetic", text: "Okunuş: " + word.phonetic }));
-    front.appendChild(Dom.el("p", { className: "muted", text: "Anlamı görmek için kartı çevirin" }));
+    var targetWord = Dom.el("p", { className: "word-en", text: word.target });
+    var showReading = word.reading && (window.EngLearnI18n.target() !== "en" || window.EngLearnI18n.source() === "tr");
+    window.EngLearnI18n.markTarget(targetWord, window.EngLearnI18n.target());
+    front.appendChild(Dom.el("p", { className: "muted", text: unit.title }));
+    front.appendChild(targetWord);
+    if (showReading) {
+      front.appendChild(Dom.el("p", { className: "phonetic", text: t("reading") + ": " + word.reading }));
+    }
+    front.appendChild(Dom.el("p", { className: "muted", text: t("flipHint") }));
 
     Dom.clear(back);
-    back.appendChild(Dom.el("p", { className: "muted", text: "Türkçe anlam" }));
-    back.appendChild(Dom.el("p", { className: "word-en", text: word.tr }));
-    back.appendChild(Dom.el("p", { className: "example", text: word.exampleEn }));
-    back.appendChild(Dom.el("p", { className: "example", text: word.exampleTr }));
-    if (word.example2En) {
-      back.appendChild(Dom.el("p", { className: "example", text: word.example2En }));
-      back.appendChild(Dom.el("p", { className: "example", text: word.example2Tr }));
-    }
+    back.appendChild(Dom.el("p", { className: "muted", text: t("sourceMeaning") }));
+    back.appendChild(Dom.el("p", { className: "word-en", text: word.source }));
+    var ex1 = Dom.el("p", { className: "example", text: word.example1Target });
+    window.EngLearnI18n.markTarget(ex1, window.EngLearnI18n.target());
+    back.appendChild(ex1);
+    back.appendChild(Dom.el("p", { className: "example", text: word.example1Source }));
+    var ex2 = Dom.el("p", { className: "example", text: word.example2Target });
+    window.EngLearnI18n.markTarget(ex2, window.EngLearnI18n.target());
+    back.appendChild(ex2);
+    back.appendChild(Dom.el("p", { className: "example", text: word.example2Source }));
 
-    counter.textContent = "Kart " + (index + 1) + " / " + unit.words.length;
+    counter.textContent = t("cardOf") + " " + (index + 1) + " / " + unit.words.length;
+    counter.dir = "ltr";
     quizLink.href = "exercises.html?unit=" + encodeURIComponent(unit.id);
 
-    if (state.learnedWords[word.id]) {
-      status.textContent = "Bu kelime öğrenildi olarak işaretli.";
-    } else if (state.reviewWords[word.id]) {
-      status.textContent = "Bu kelime tekrar listesinde.";
+    if (state.learnedWords[word.progressId]) {
+      status.textContent = t("statusLearned");
+    } else if (state.reviewWords[word.progressId]) {
+      status.textContent = t("statusReview");
     } else {
-      status.textContent = "Henüz işaretlenmedi.";
+      status.textContent = t("statusNone");
     }
 
     renderSpeechPanel(word);
@@ -127,7 +137,7 @@
     renderCard();
   }
 
-  document.addEventListener("DOMContentLoaded", function () {
+  window.EngLearnBoot.ready(function () {
     var requested = App.queryParam("unit") || Storage.read().lastUnitId || "u1";
     App.setActiveNav("cards");
     fillUnitSelect();

@@ -78,12 +78,12 @@
         className: "account-name",
         href: "account.html",
         text: String(user.display_name),
-        title: "Hesabım"
+        title: global.EngLearnI18n ? global.EngLearnI18n.t("account") : "Hesabım"
       });
       var out = Dom.el("button", {
         type: "button",
         className: "account-logout",
-        text: "Çıkış"
+        text: global.EngLearnI18n ? global.EngLearnI18n.t("logout") : "Çıkış"
       });
       out.addEventListener("click", function () {
         out.disabled = true;
@@ -101,15 +101,37 @@
       slot.appendChild(Dom.el("a", {
         className: "account-link",
         href: "account.html",
-        text: "Giriş / Kayıt"
+        text: global.EngLearnI18n ? global.EngLearnI18n.t("loginRegister") : "Giriş / Kayıt"
       }));
     }
+  }
+
+  function renderLangChip() {
+    var header = Dom.qs(".app-header");
+    var i18n = global.EngLearnI18n;
+    var chip;
+    var pair;
+    if (!header || !i18n || Dom.qs("#dil-gostergesi")) {
+      return;
+    }
+    pair = i18n.pair();
+    chip = Dom.el("button", {
+      className: "lang-chip",
+      type: "button",
+      id: "dil-gostergesi",
+      text: pair.source.toUpperCase() + " → " + pair.target.toUpperCase()
+    });
+    chip.addEventListener("click", function () {
+      global.location.href = "index.html#dil";
+    });
+    header.appendChild(chip);
   }
 
   function initAccountSlot() {
     if (!Dom.qs("#hesap-alani") || !global.EngLearnStorage) {
       return;
     }
+    renderLangChip();
     renderAccountSlot(null);
     global.EngLearnStorage.getCurrentUser().then(function (user) {
       renderAccountSlot(user);
@@ -119,10 +141,17 @@
   }
 
   if (global.document) {
+    var startSlot = function () {
+      if (global.EngLearnBoot) {
+        global.EngLearnBoot.ready(initAccountSlot);
+      } else {
+        initAccountSlot();
+      }
+    };
     if (global.document.readyState === "loading") {
-      global.document.addEventListener("DOMContentLoaded", initAccountSlot);
+      global.document.addEventListener("DOMContentLoaded", startSlot);
     } else {
-      initAccountSlot();
+      startSlot();
     }
   }
 })(window);
