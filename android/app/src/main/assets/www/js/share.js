@@ -6,10 +6,42 @@
   var I18n = global.EngLearnI18n;
   var SITE = "https://gurcanhoca.com/englearn/";
   var THEMES = {
-    teal: { bg: "#f4efe6", ink: "#1c2b33", muted: "#5b6b73", accent: "#0f6b63", card: "#fffdf8", line: "#d9d0c1" },
-    night: { bg: "#14242c", ink: "#f4efe6", muted: "#c5d0d4", accent: "#7dcdc4", card: "#1c333c", line: "#2d4a54" },
-    warm: { bg: "#f7ead4", ink: "#3a2a1c", muted: "#7a624c", accent: "#a35b1a", card: "#fff8ee", line: "#e4d0b4" }
+    teal: {
+      grad: ["#0b7a70", "#14b8a6", "#d9f6ef"],
+      card: "#ffffff",
+      ink: "#12343a",
+      muted: "#3f6b70",
+      accent: "#0f766e",
+      pill: "#0f766e",
+      pillText: "#ffffff",
+      soft: "#d8f3ee",
+      blob: "rgba(255,255,255,0.22)"
+    },
+    night: {
+      grad: ["#071428", "#16325c", "#2a4d86"],
+      card: "#10243f",
+      ink: "#f4f7fb",
+      muted: "#c5d4ea",
+      accent: "#8fd4ff",
+      pill: "#8fd4ff",
+      pillText: "#071428",
+      soft: "#1b3b66",
+      blob: "rgba(143,212,255,0.16)"
+    },
+    warm: {
+      grad: ["#ff7a3d", "#ff4f8b", "#ffd2a8"],
+      card: "#fff8f3",
+      ink: "#3d1d24",
+      muted: "#8a4b55",
+      accent: "#d6336c",
+      pill: "#d6336c",
+      pillText: "#ffffff",
+      soft: "#ffe1ea",
+      blob: "rgba(255,255,255,0.28)"
+    }
   };
+
+  var logoImage = null;
 
   var state = {
     open: false,
@@ -69,7 +101,7 @@
     }
     for (i = 0; i < parts.length; i += 1) {
       next = current + parts[i];
-      if (current && ctx.measureText(next).width > maxWidth) {
+      if (current && ctx.measureText(next).width > maxWidth && !/^[，。！？、,.!?;:]$/.test(parts[i])) {
         lines.push(current.replace(/\s+$/, ""));
         current = parts[i].replace(/^\s+/, "");
       } else {
@@ -89,17 +121,45 @@
     return lines.length * lineHeight;
   }
 
+  function shortTail(lines, lang) {
+    if (lang !== "zh" || lines.length < 2) return false;
+    return Array.from(lines[lines.length - 1]).length <= 2;
+  }
+
   function fitBlock(ctx, text, lang, maxWidth, startSize, minSize, maxLines, weight) {
     var size = startSize;
     var lines;
     ctx.font = (weight || "700") + " " + size + "px " + fontStack(lang);
     lines = wrapText(ctx, text, maxWidth, lang);
-    while ((lines.length > maxLines || lines.some(function (line) { return ctx.measureText(line).width > maxWidth; })) && size > minSize) {
+    while ((lines.length > maxLines || shortTail(lines, lang) || lines.some(function (line) { return ctx.measureText(line).width > maxWidth; })) && size > minSize) {
       size -= 2;
       ctx.font = (weight || "700") + " " + size + "px " + fontStack(lang);
       lines = wrapText(ctx, text, maxWidth, lang);
     }
     return { size: size, lines: lines, lineHeight: Math.round(size * 1.25) };
+  }
+
+  function drawCentered(ctx, lines, cx, y, lineHeight) {
+    var i;
+    ctx.textAlign = "center";
+    for (i = 0; i < lines.length; i += 1) {
+      ctx.fillText(lines[i], cx, y + i * lineHeight);
+    }
+    return lines.length * lineHeight;
+  }
+
+  function pill(ctx, text, cx, y, theme) {
+    var width;
+    ctx.font = "700 30px " + fontStack("en");
+    width = Math.min(ctx.measureText(text).width + 48, 760);
+    ctx.fillStyle = theme.pill;
+    roundRect(ctx, cx - width / 2, y, width, 56, 28);
+    ctx.fill();
+    ctx.fillStyle = theme.pillText;
+    ctx.textAlign = "center";
+    ctx.direction = "ltr";
+    ctx.fillText(text, cx, y + 38);
+    return 56;
   }
 
   function drawCard(canvas) {
@@ -109,88 +169,157 @@
     var height = story ? 1920 : 1080;
     var theme = THEMES[state.theme] || THEMES.teal;
     var ctx = canvas.getContext("2d");
-    var pad = story ? 88 : 72;
-    var contentW = width - pad * 2;
+    var safeTop = story ? 250 : 48;
+    var safeBottom = story ? 250 : 48;
+    var cardX = 48;
+    var cardY = safeTop;
+    var cardW = width - 96;
+    var cardH = height - safeTop - safeBottom;
+    var pad = 64;
+    var contentW = cardW - pad * 2;
+    var cx = width / 2;
     var targetLang = I18n.target();
     var sourceLang = I18n.source();
-    var rtl = targetLang === "ar";
-    var y;
-    var block;
     var pair = sourceLang.toUpperCase() + " → " + targetLang.toUpperCase();
+    var sentenceCard = !payload.exampleTarget;
+    var mainStart = sentenceCard ? (story ? 148 : 108) : (story ? 200 : 168);
+    var mainMin = sentenceCard ? 36 : 42;
+    var gradient;
+    var headerBottom;
+    var footerTop;
+    var main;
+    var reading = null;
+    var meaning;
+    var example = null;
+    var exampleSrc = null;
+    var note = null;
+    var contentH = 0;
+    var y;
+    var boxH;
 
     canvas.width = width;
     canvas.height = height;
-    ctx.fillStyle = theme.bg;
+    gradient = ctx.createLinearGradient(0, 0, width, height);
+    gradient.addColorStop(0, theme.grad[0]);
+    gradient.addColorStop(0.55, theme.grad[1]);
+    gradient.addColorStop(1, theme.grad[2]);
+    ctx.fillStyle = gradient;
     ctx.fillRect(0, 0, width, height);
-    ctx.fillStyle = theme.card;
-    roundRect(ctx, 36, 36, width - 72, height - 72, 36);
+
+    ctx.fillStyle = theme.blob;
+    ctx.beginPath();
+    ctx.arc(120, story ? 420 : 180, 160, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.beginPath();
+    ctx.arc(980, height - (story ? 420 : 160), 190, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.beginPath();
+    ctx.arc(860, story ? 520 : 240, 70, 0, Math.PI * 2);
     ctx.fill();
 
-    ctx.fillStyle = theme.accent;
-    ctx.fillRect(36, 36, width - 72, 12);
+    ctx.fillStyle = theme.card;
+    roundRect(ctx, cardX, cardY, cardW, cardH, 40);
+    ctx.fill();
 
-    y = story ? 180 : 132;
-    ctx.fillStyle = theme.accent;
-    ctx.font = "700 32px " + fontStack("en");
     ctx.direction = "ltr";
-    ctx.textAlign = "left";
-    ctx.fillText(pair, pad, y);
+    pill(ctx, pair, cx, cardY + 36, theme);
     ctx.fillStyle = theme.muted;
-    ctx.font = "500 28px " + fontStack(sourceLang);
-    ctx.textAlign = "right";
-    ctx.fillText(payload.unitTitle || "", width - pad, y);
+    ctx.font = "600 28px " + fontStack(sourceLang);
+    ctx.textAlign = "center";
+    ctx.fillText(payload.unitTitle || "", cx, cardY + 132);
+    headerBottom = cardY + 168;
 
-    y += story ? 150 : 108;
-    ctx.direction = rtl ? "rtl" : "ltr";
+    footerTop = cardY + cardH - 92;
+    if (logoImage) {
+      ctx.drawImage(logoImage, cardX + 48, footerTop + 18, 52, 52);
+    }
     ctx.fillStyle = theme.ink;
-    block = fitBlock(ctx, payload.targetText, targetLang, contentW, story ? 84 : 72, 36, story ? 6 : 4, "700");
-    ctx.font = "700 " + block.size + "px " + fontStack(targetLang);
-    y += drawLines(ctx, block.lines, rtl ? width - pad : pad, y, block.lineHeight, rtl);
+    ctx.font = "700 28px " + fontStack("en");
+    ctx.textAlign = "left";
+    ctx.fillText("English Learn", cardX + 112, footerTop + 52);
+    ctx.fillStyle = theme.muted;
+    ctx.font = "600 24px " + fontStack("en");
+    ctx.textAlign = "right";
+    ctx.fillText("gurcanhoca.com/englearn", cardX + cardW - 48, footerTop + 52);
+
+    ctx.direction = targetLang === "ar" ? "rtl" : "ltr";
+    main = fitBlock(ctx, payload.targetText, targetLang, contentW, mainStart, mainMin, sentenceCard ? (story ? 5 : 4) : (story ? 3 : 2), "700");
+    contentH += main.lines.length * main.lineHeight;
 
     if (payload.reading) {
-      y += 18;
-      ctx.direction = "ltr";
-      ctx.fillStyle = theme.accent;
-      block = fitBlock(ctx, payload.reading, "en", contentW, 34, 22, 3, "600");
-      ctx.font = "600 " + block.size + "px " + fontStack("en");
-      y += drawLines(ctx, block.lines, pad, y, block.lineHeight, false);
+      reading = fitBlock(ctx, payload.reading, "en", contentW - 40, story ? 40 : 34, 22, 2, "700");
+      contentH += 28 + 56;
     }
 
-    y += story ? 48 : 32;
-    ctx.direction = sourceLang === "ar" ? "rtl" : "ltr";
-    ctx.fillStyle = theme.ink;
-    block = fitBlock(ctx, payload.sourceText, sourceLang, contentW, story ? 48 : 40, 26, 4, "600");
-    ctx.font = "600 " + block.size + "px " + fontStack(sourceLang);
-    y += drawLines(ctx, block.lines, sourceLang === "ar" ? width - pad : pad, y, block.lineHeight, sourceLang === "ar");
+    meaning = fitBlock(ctx, payload.sourceText, sourceLang, contentW, story ? 56 : 48, 28, 3, "700");
+    contentH += 28 + meaning.lines.length * meaning.lineHeight;
 
     if (payload.exampleTarget) {
-      y += story ? 56 : 36;
-      ctx.strokeStyle = theme.line;
-      ctx.beginPath();
-      ctx.moveTo(pad, y);
-      ctx.lineTo(width - pad, y);
-      ctx.stroke();
-      y += 48;
-      ctx.direction = rtl ? "rtl" : "ltr";
-      ctx.fillStyle = theme.ink;
-      block = fitBlock(ctx, payload.exampleTarget, targetLang, contentW, 32, 22, story ? 5 : 3, "500");
-      ctx.font = "500 " + block.size + "px " + fontStack(targetLang);
-      y += drawLines(ctx, block.lines, rtl ? width - pad : pad, y, block.lineHeight, rtl);
-      if (payload.exampleSource) {
-        y += 12;
-        ctx.direction = sourceLang === "ar" ? "rtl" : "ltr";
-        ctx.fillStyle = theme.muted;
-        block = fitBlock(ctx, payload.exampleSource, sourceLang, contentW, 28, 20, story ? 4 : 3, "500");
-        ctx.font = "500 " + block.size + "px " + fontStack(sourceLang);
-        y += drawLines(ctx, block.lines, sourceLang === "ar" ? width - pad : pad, y, block.lineHeight, sourceLang === "ar");
-      }
+      example = fitBlock(ctx, payload.exampleTarget, targetLang, contentW - 56, story ? 36 : 32, 22, story ? 4 : 3, "600");
+      exampleSrc = payload.exampleSource
+        ? fitBlock(ctx, payload.exampleSource, sourceLang, contentW - 56, story ? 32 : 28, 20, 3, "500")
+        : null;
+      boxH = 36 + example.lines.length * example.lineHeight + (exampleSrc ? 12 + exampleSrc.lines.length * exampleSrc.lineHeight : 0);
+      contentH += 32 + boxH;
+    } else if (payload.note) {
+      note = fitBlock(ctx, payload.note, sourceLang, contentW - 56, 28, 20, 3, "500");
+      boxH = 32 + note.lines.length * note.lineHeight;
+      contentH += 28 + boxH;
     }
 
-    ctx.direction = "ltr";
-    ctx.textAlign = "left";
-    ctx.fillStyle = theme.muted;
-    ctx.font = "600 26px " + fontStack("en");
-    ctx.fillText("English Learn · gurcanhoca.com/englearn", pad, height - 78);
+    y = headerBottom + Math.max(28, ((footerTop - 24) - headerBottom - contentH) / 2);
+
+    ctx.fillStyle = theme.ink;
+    ctx.direction = targetLang === "ar" ? "rtl" : "ltr";
+    ctx.font = "700 " + main.size + "px " + fontStack(targetLang);
+    y += drawCentered(ctx, main.lines, cx, y + main.size * 0.8, main.lineHeight);
+
+    if (reading) {
+      y += 28;
+      ctx.font = "700 " + reading.size + "px " + fontStack("en");
+      var readingW = Math.min(Math.max.apply(null, reading.lines.map(function (line) { return ctx.measureText(line).width; })) + 48, contentW);
+      ctx.fillStyle = theme.soft;
+      roundRect(ctx, cx - readingW / 2, y, readingW, 56, 28);
+      ctx.fill();
+      ctx.fillStyle = theme.accent;
+      ctx.direction = "ltr";
+      drawCentered(ctx, reading.lines, cx, y + 38, reading.lineHeight);
+      y += 56;
+    }
+
+    y += 28;
+    ctx.direction = sourceLang === "ar" ? "rtl" : "ltr";
+    ctx.fillStyle = theme.accent;
+    ctx.font = "700 " + meaning.size + "px " + fontStack(sourceLang);
+    y += drawCentered(ctx, meaning.lines, cx, y + meaning.size * 0.8, meaning.lineHeight);
+
+    if (example) {
+      y += 32;
+      boxH = 36 + example.lines.length * example.lineHeight + (exampleSrc ? 12 + exampleSrc.lines.length * exampleSrc.lineHeight : 0);
+      ctx.fillStyle = theme.soft;
+      roundRect(ctx, cardX + 40, y, cardW - 80, boxH, 24);
+      ctx.fill();
+      ctx.direction = targetLang === "ar" ? "rtl" : "ltr";
+      ctx.fillStyle = theme.ink;
+      ctx.font = "600 " + example.size + "px " + fontStack(targetLang);
+      drawCentered(ctx, example.lines, cx, y + 28 + example.size * 0.7, example.lineHeight);
+      if (exampleSrc) {
+        ctx.direction = sourceLang === "ar" ? "rtl" : "ltr";
+        ctx.fillStyle = theme.muted;
+        ctx.font = "500 " + exampleSrc.size + "px " + fontStack(sourceLang);
+        drawCentered(ctx, exampleSrc.lines, cx, y + 28 + example.lines.length * example.lineHeight + 12 + exampleSrc.size * 0.7, exampleSrc.lineHeight);
+      }
+    } else if (note) {
+      y += 28;
+      boxH = 32 + note.lines.length * note.lineHeight;
+      ctx.fillStyle = theme.soft;
+      roundRect(ctx, cardX + 40, y, cardW - 80, boxH, 24);
+      ctx.fill();
+      ctx.direction = sourceLang === "ar" ? "rtl" : "ltr";
+      ctx.fillStyle = theme.muted;
+      ctx.font = "500 " + note.size + "px " + fontStack(sourceLang);
+      drawCentered(ctx, note.lines, cx, y + 22 + note.size * 0.7, note.lineHeight);
+    }
   }
 
   function roundRect(ctx, x, y, w, h, r) {
@@ -223,11 +352,26 @@
     return Promise.resolve();
   }
 
+  function loadLogo() {
+    if (logoImage && logoImage.complete && logoImage.naturalWidth) {
+      return Promise.resolve(logoImage);
+    }
+    return new Promise(function (resolve) {
+      var img = new Image();
+      img.onload = function () {
+        logoImage = img;
+        resolve(img);
+      };
+      img.onerror = function () { resolve(null); };
+      img.src = "favicon.svg";
+    });
+  }
+
   function renderPreview() {
     var canvas = Dom.qs("#paylas-onizleme");
     var status = Dom.qs("#paylas-durum");
     if (!canvas || !state.payload) return Promise.resolve();
-    return fontsReady().then(function () {
+    return Promise.all([fontsReady(), loadLogo()]).then(function () {
       drawCard(canvas);
       return canvasBlob(canvas);
     }).then(function (blob) {

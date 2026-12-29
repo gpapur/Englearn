@@ -134,6 +134,7 @@
           targetText: sentence.target,
           reading: sentence.reading || "",
           sourceText: sentence.source,
+          note: sentence.note || "",
           unitTitle: unit.title,
           slug: sentence.id
         }) : null
