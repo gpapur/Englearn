@@ -1,0 +1,4 @@
+# Eski /englearn/ klasörüne konur.
+# Tüm istekleri yol ve sorgu korunarak https://gurcanhoca.com/6dil/ altına yönlendirir.
+RewriteEngine On
+RewriteRule ^(.*)$ https://gurcanhoca.com/6dil/$1 [R=301,L,QSA]

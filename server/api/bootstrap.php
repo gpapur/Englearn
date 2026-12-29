@@ -26,6 +26,7 @@ require_once $config;
 
 const ENGLEARN_COOKIE = 'englearn_session';
 const ENGLEARN_CSRF_COOKIE = 'englearn_csrf';
+const ENGLEARN_COOKIE_PATH = '/6dil/';
 const ENGLEARN_SESSION_DAYS = 30;
 const ENGLEARN_ALLOWED_ORIGIN = 'https://gurcanhoca.com';
 const ENGLEARN_LOGIN_WINDOW_MINUTES = 15;
@@ -93,7 +94,7 @@ function englearn_csrf_cookie(string $token, int $expires): void
 {
     setcookie(ENGLEARN_CSRF_COOKIE, $token, [
         'expires' => $expires,
-        'path' => '/englearn/',
+        'path' => ENGLEARN_COOKIE_PATH,
         'secure' => true,
         'httponly' => true,
         'samesite' => 'Lax',
@@ -132,7 +133,7 @@ function englearn_set_cookie(string $token, int $expires): void
 {
     setcookie(ENGLEARN_COOKIE, $token, [
         'expires' => $expires,
-        'path' => '/englearn/',
+        'path' => ENGLEARN_COOKIE_PATH,
         'secure' => true,
         'httponly' => true,
         'samesite' => 'Lax',
@@ -143,7 +144,7 @@ function englearn_clear_cookie(): void
 {
     setcookie(ENGLEARN_COOKIE, '', [
         'expires' => time() - 3600,
-        'path' => '/englearn/',
+        'path' => ENGLEARN_COOKIE_PATH,
         'secure' => true,
         'httponly' => true,
         'samesite' => 'Lax',
