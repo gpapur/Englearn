@@ -116,6 +116,19 @@
     }
 
     renderSpeechPanel(word);
+    var shareBox = Dom.qs("#paylas-alani");
+    if (shareBox && window.EngLearnShare) {
+      Dom.clear(shareBox);
+      shareBox.appendChild(window.EngLearnShare.button({
+        targetText: word.target,
+        reading: word.reading || "",
+        sourceText: word.source,
+        exampleTarget: word.example1Target,
+        exampleSource: word.example1Source,
+        unitTitle: unit.title,
+        slug: word.target
+      }));
+    }
   }
 
   function flipCard() {

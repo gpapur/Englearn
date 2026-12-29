@@ -19,7 +19,8 @@ Dersler hesap olmadan da çalışır. İsteğe bağlı giriş/kayıt ile ilerlem
 │   ├── progress.html             # İlerleme takibi
 │   ├── account.html              # Giriş / kayıt
 │   ├── css/styles.css
-│   ├── js/                       # Güvenli DOM, depolama, ses, hesap, sayfa mantığı
+│   ├── js/                       # Güvenli DOM, depolama, ses, hesap, paylaşım, sayfa mantığı
+│   ├── assets/og-image.png       # Bağlantı önizleme görseli
 │   ├── data/units.js             # dilden bağımsız ünite iskeleti
 │   ├── data/lang/                # tr, en, de, ar, zh, es içerik dosyaları
 │   └── assets/icons/             # Yerel SVG ikonlar
@@ -127,14 +128,18 @@ Okul ağında dış siteler kapalı olsa bile dersler açılır.
 
 ## Güvenlik notları
 
-- Her HTML sayfasında sıkı CSP vardır: `default-src 'self'`, `script-src 'self'`, `style-src 'self'`, `img-src 'self' data:`, `object-src 'none'`, `base-uri 'self'`. Satır içi script ve stil kullanılmaz.
+- Her HTML sayfasında sıkı CSP vardır: `default-src 'self'`, `script-src 'self'`, `style-src 'self'`, `img-src 'self' blob: data:`, `object-src 'none'`, `base-uri 'self'`. Satır içi script ve stil kullanılmaz.
 - Dinamik metin `textContent` ve `createElement` ile yazılır; `innerHTML` kullanılmaz.
 - Depoda API anahtarı, parola, token veya gizli değer yoktur. `server/db.php.example` yalnızca yer tutucu içerir.
 - API oturum çerezleri `Secure`, `HttpOnly` ve `SameSite=Lax` kullanır; durum değiştiren isteklerde CSRF doğrulaması vardır.
 - `AndroidManifest.xml`: `usesCleartextTraffic="false"`, `allowBackup="false"`, ağ güvenlik yapılandırması bağlıdır.
 - `network_security_config.xml` şifresiz trafiği kapatır ve yalnızca sistem CA deposuna güvenir. Tüm sertifikaları kabul eden bir TrustManager yoktur.
 - MEB / Fatih ağında TLS denetimi varsa kurumun resmi CA sertifikası cihazın sistem deposunda olmalıdır. Uygulama SSL hatalarını yok saymaz.
-- `MainActivity`: `setAllowFileAccess(false)`, `setAllowContentAccess(false)`, `addJavascriptInterface` yok, dış URL’ler engelli, geri tuşu WebView geçmişini kullanır.
+- `MainActivity`: `setAllowFileAccess(false)`, `setAllowContentAccess(false)`, geri tuşu WebView geçmişini kullanır. Paylaşım köprüsü yalnızca yerel `WebViewAssetLoader` sayfasından PNG kabul eder. X, Facebook ve Threads bağlantıları dış tarayıcıda açılır.
+
+## Paylaşım kartları
+
+Kelime kartında ve ders sayfasındaki her kelime ile kalıp cümlede **Paylaş** vardır. Kart `<canvas>` ile çizilir ve PNG olarak iner. Kare 1080×1080, dikey 1080×1920 boyutundadır. Telefonda cihazın paylaşım menüsü, Android uygulamada ise yerel paylaşım köprüsü kullanılır.
 
 ## Lisans
 

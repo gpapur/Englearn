@@ -108,6 +108,15 @@
         targetText(word.example2Target, "example"),
         Dom.el("p", { className: "example", text: word.example2Source }),
         speakButton(word.target),
+        window.EngLearnShare ? window.EngLearnShare.button({
+          targetText: word.target,
+          reading: word.reading || "",
+          sourceText: word.source,
+          exampleTarget: word.example1Target,
+          exampleSource: word.example1Source,
+          unitTitle: unit.title,
+          slug: word.target
+        }) : null,
         learned ? Dom.el("span", { className: "pill pill-ok", text: t("learnedBtn") }) : null
       ]);
       detail.appendChild(card);
@@ -120,7 +129,14 @@
         sentence.reading ? Dom.el("p", { className: "phonetic", text: sentence.reading }) : null,
         Dom.el("p", { text: sentence.source }),
         sentence.note ? Dom.el("p", { className: "muted", text: sentence.note }) : null,
-        speakButton(sentence.target)
+        speakButton(sentence.target),
+        window.EngLearnShare ? window.EngLearnShare.button({
+          targetText: sentence.target,
+          reading: sentence.reading || "",
+          sourceText: sentence.source,
+          unitTitle: unit.title,
+          slug: sentence.id
+        }) : null
       ]);
       detail.appendChild(row);
     });

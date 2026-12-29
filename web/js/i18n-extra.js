@@ -55,7 +55,16 @@
       syncFail: "Synchronisierung fehlgeschlagen. Prüfen Sie die Verbindung.", loggedOut: "Abgemeldet. Der Fortschritt bleibt auf diesem Gerät.",
       passLen: "Das Passwort muss mindestens 8 Zeichen haben.", passMix: "Das Passwort muss einen Buchstaben und eine Zahl enthalten.",
       noConnection: "Keine Verbindung.", cardOf: "Karte", flipCard: "Karte umdrehen", blankAnswer: "Lückenantwort",
-      builtSentence: "Gebildeter Satz", langNames: { tr: "Türkisch", en: "Englisch", de: "Deutsch", ar: "Arabisch", zh: "Chinesisch", es: "Spanisch" }
+      builtSentence: "Gebildeter Satz",
+      share: "Teilen", shareTitle: "Teilkarte", shareClose: "Schließen",
+      shareSquare: "Quadrat", shareStory: "Hochformat", themeTeal: "Türkis", themeNight: "Nacht", themeWarm: "Warm",
+      shareDevice: "Teilen-Menü", shareDownload: "Bild laden", shareInstagram: "Instagram",
+      shareCopyImage: "Bild kopieren", shareCopyText: "Text kopieren",
+      shareDownloadFirst: "X, Facebook und Threads fügen das Bild nicht selbst hinzu. Laden Sie das Bild zuerst herunter.",
+      shareInstagramHelp: "Das Bild wurde heruntergeladen. Sie können es auf Instagram als Beitrag oder Story hochladen.",
+      shareCopied: "In die Zwischenablage kopiert.", shareCopyFail: "Kopieren nicht möglich.", shareShared: "Teilen geöffnet.", shareFailed: "Die Karte konnte nicht erstellt werden.",
+      shareText: "\"{word}\" = \"{meaning}\" — Ich lerne {lang} mit English Learn",
+      langNames: { tr: "Türkisch", en: "Englisch", de: "Deutsch", ar: "Arabisch", zh: "Chinesisch", es: "Spanisch" }
     }),
     es: pack({
       brandSub: "Aprendizaje multilingüe", skip: "Saltar al contenido",
@@ -107,7 +116,16 @@
       syncFail: "No se pudo sincronizar. Revisa la conexión.", loggedOut: "Sesión cerrada. El progreso se queda en este dispositivo.",
       passLen: "La contraseña debe tener al menos 8 caracteres.", passMix: "La contraseña debe incluir una letra y un número.",
       noConnection: "Sin conexión.", cardOf: "Tarjeta", flipCard: "Girar la tarjeta", blankAnswer: "Respuesta del hueco",
-      builtSentence: "Frase formada", langNames: { tr: "Turco", en: "Inglés", de: "Alemán", ar: "Árabe", zh: "Chino", es: "Español" }
+      builtSentence: "Frase formada",
+      share: "Compartir", shareTitle: "Tarjeta para compartir", shareClose: "Cerrar",
+      shareSquare: "Cuadrada", shareStory: "Vertical", themeTeal: "Turquesa", themeNight: "Noche", themeWarm: "Cálida",
+      shareDevice: "Menú para compartir", shareDownload: "Descargar imagen", shareInstagram: "Instagram",
+      shareCopyImage: "Copiar imagen", shareCopyText: "Copiar texto",
+      shareDownloadFirst: "X, Facebook y Threads no adjuntan la imagen. Descárgala primero.",
+      shareInstagramHelp: "La imagen se descargó. Puedes subirla a Instagram como publicación o historia.",
+      shareCopied: "Copiado al portapapeles.", shareCopyFail: "No se pudo copiar.", shareShared: "Se abrió el menú para compartir.", shareFailed: "No se pudo crear la tarjeta.",
+      shareText: "\"{word}\" = \"{meaning}\" — Estoy aprendiendo {lang} con English Learn",
+      langNames: { tr: "Turco", en: "Inglés", de: "Alemán", ar: "Árabe", zh: "Chino", es: "Español" }
     }),
     ar: pack({
       brandSub: "تعلم متعدد اللغات", skip: "انتقل إلى المحتوى",
@@ -159,7 +177,16 @@
       syncFail: "تعذرت المزامنة. تحقق من الاتصال.", loggedOut: "تم الخروج. يبقى التقدم على هذا الجهاز.",
       passLen: "يجب أن تكون كلمة المرور 8 أحرف على الأقل.", passMix: "يجب أن تتضمن كلمة المرور حرفًا ورقمًا.",
       noConnection: "لا يوجد اتصال.", cardOf: "بطاقة", flipCard: "اقلب البطاقة", blankAnswer: "إجابة الفراغ",
-      builtSentence: "الجملة المكوّنة", langNames: { tr: "التركية", en: "الإنجليزية", de: "الألمانية", ar: "العربية", zh: "الصينية", es: "الإسبانية" }
+      builtSentence: "الجملة المكوّنة",
+      share: "شارك", shareTitle: "بطاقة المشاركة", shareClose: "إغلاق",
+      shareSquare: "مربعة", shareStory: "عمودية", themeTeal: "فيروزي", themeNight: "ليلي", themeWarm: "دافئ",
+      shareDevice: "قائمة المشاركة", shareDownload: "نزّل الصورة", shareInstagram: "إنستغرام",
+      shareCopyImage: "انسخ الصورة", shareCopyText: "انسخ النص",
+      shareDownloadFirst: "إكس وفيسبوك وثريدز لا تضيف الصورة تلقائيًا. نزّل الصورة أولًا.",
+      shareInstagramHelp: "تم تنزيل الصورة. يمكنك رفعها على إنستغرام كمنشور أو قصة.",
+      shareCopied: "تم النسخ.", shareCopyFail: "تعذر النسخ.", shareShared: "فُتحت المشاركة.", shareFailed: "تعذر إنشاء البطاقة.",
+      shareText: "\"{word}\" = \"{meaning}\" — أتعلم {lang} مع English Learn",
+      langNames: { tr: "التركية", en: "الإنجليزية", de: "الألمانية", ar: "العربية", zh: "الصينية", es: "الإسبانية" }
     }),
     zh: pack({
       brandSub: "多语言学习", skip: "跳到内容",
@@ -211,7 +238,16 @@
       syncFail: "同步失败，请检查网络。", loggedOut: "已退出。进度仍保存在这台设备上。",
       passLen: "密码至少 8 个字符。", passMix: "密码必须包含字母和数字。",
       noConnection: "没有网络连接。", cardOf: "卡片", flipCard: "翻转卡片", blankAnswer: "填空答案",
-      builtSentence: "组成的句子", langNames: { tr: "土耳其语", en: "英语", de: "德语", ar: "阿拉伯语", zh: "中文", es: "西班牙语" }
+      builtSentence: "组成的句子",
+      share: "分享", shareTitle: "分享卡片", shareClose: "关闭",
+      shareSquare: "方形", shareStory: "竖版", themeTeal: "青绿", themeNight: "夜间", themeWarm: "暖色",
+      shareDevice: "分享菜单", shareDownload: "下载图片", shareInstagram: "Instagram",
+      shareCopyImage: "复制图片", shareCopyText: "复制文字",
+      shareDownloadFirst: "X、Facebook 和 Threads 不会自动附上图片。请先下载图片。",
+      shareInstagramHelp: "图片已下载。你可以在 Instagram 作为新帖子或快拍上传。",
+      shareCopied: "已复制。", shareCopyFail: "无法复制。", shareShared: "已打开分享。", shareFailed: "无法生成卡片。",
+      shareText: "\"{word}\" = \"{meaning}\" — 我正在用 English Learn 学习{lang}",
+      langNames: { tr: "土耳其语", en: "英语", de: "德语", ar: "阿拉伯语", zh: "中文", es: "西班牙语" }
     })
   };
 })(window);

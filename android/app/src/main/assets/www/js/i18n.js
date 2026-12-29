@@ -59,7 +59,16 @@
       syncFail: "Eşitleme yapılamadı. Bağlantınızı kontrol edin.", loggedOut: "Çıkış yapıldı. İlerlemeniz bu cihazda kalmaya devam eder.",
       passLen: "Şifre en az 8 karakter olmalı.", passMix: "Şifre en az bir harf ve bir rakam içermeli.",
       noConnection: "Bağlantı yok.", cardOf: "Kart", flipCard: "Kartı çevir", blankAnswer: "Boşluk yanıtı",
-      builtSentence: "Kurulan cümle", langNames: { tr: "Türkçe", en: "İngilizce", de: "Almanca", ar: "Arapça", zh: "Çince", es: "İspanyolca" }
+      builtSentence: "Kurulan cümle",
+      share: "Paylaş", shareTitle: "Paylaşım kartı", shareClose: "Kapat",
+      shareSquare: "Kare", shareStory: "Dikey", themeTeal: "Turkuaz", themeNight: "Gece", themeWarm: "Sıcak",
+      shareDevice: "Paylaşım menüsü", shareDownload: "Görseli indir", shareInstagram: "Instagram",
+      shareCopyImage: "Görseli kopyala", shareCopyText: "Metni kopyala",
+      shareDownloadFirst: "X, Facebook ve Threads görseli kendiliğinden eklemez. Önce görseli indirin.",
+      shareInstagramHelp: "Görsel indirildi, Instagram'da yeni gönderi/hikaye olarak yükleyebilirsin.",
+      shareCopied: "Panoya kopyalandı.", shareCopyFail: "Kopyalanamadı.", shareShared: "Paylaşım açıldı.", shareFailed: "Kart oluşturulamadı.",
+      shareText: "\"{word}\" = \"{meaning}\" — English Learn ile {lang} öğreniyorum",
+      langNames: { tr: "Türkçe", en: "İngilizce", de: "Almanca", ar: "Arapça", zh: "Çince", es: "İspanyolca" }
     }
   };
 
@@ -114,7 +123,16 @@
       syncFail: "Sync failed. Check your connection.", loggedOut: "Signed out. Progress stays on this device.",
       passLen: "The password must be at least 8 characters.", passMix: "The password must include a letter and a number.",
       noConnection: "No connection.", cardOf: "Card", flipCard: "Turn the card", blankAnswer: "Gap answer",
-      builtSentence: "Built sentence", langNames: { tr: "Turkish", en: "English", de: "German", ar: "Arabic", zh: "Chinese", es: "Spanish" }
+      builtSentence: "Built sentence",
+      share: "Share", shareTitle: "Share card", shareClose: "Close",
+      shareSquare: "Square", shareStory: "Story", themeTeal: "Teal", themeNight: "Night", themeWarm: "Warm",
+      shareDevice: "Share menu", shareDownload: "Download image", shareInstagram: "Instagram",
+      shareCopyImage: "Copy image", shareCopyText: "Copy text",
+      shareDownloadFirst: "X, Facebook and Threads cannot attach the image. Download the image first.",
+      shareInstagramHelp: "The image was downloaded. You can upload it on Instagram as a new post or story.",
+      shareCopied: "Copied to the clipboard.", shareCopyFail: "Could not copy.", shareShared: "Share sheet opened.", shareFailed: "The card could not be created.",
+      shareText: "\"{word}\" = \"{meaning}\" — I'm learning {lang} with English Learn",
+      langNames: { tr: "Turkish", en: "English", de: "German", ar: "Arabic", zh: "Chinese", es: "Spanish" }
     };
   }
 

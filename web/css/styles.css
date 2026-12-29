@@ -807,6 +807,60 @@ input[type="text"] {
   }
 }
 
+.share-btn img {
+  width: 18px;
+  height: 18px;
+}
+
+.share-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(28, 43, 51, 0.55);
+  z-index: 40;
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  padding: 16px;
+  overflow: auto;
+}
+
+.share-dialog {
+  width: min(560px, 100%);
+  background: var(--card);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  padding: 16px;
+  margin: 12px 0 88px;
+}
+
+.share-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+
+.share-preview {
+  width: 100%;
+  height: auto;
+  margin: 12px 0;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--bg);
+}
+
+.share-controls,
+.share-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.share-actions .hint {
+  flex-basis: 100%;
+}
+
 /* hidden özniteliği display tanımlı bileşenlerde de geçerli olsun */
 [hidden] {
   display: none !important;

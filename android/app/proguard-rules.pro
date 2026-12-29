@@ -1,5 +1,5 @@
 # English Learn — yayın (release) R8/ProGuard kuralları.
-# WebView JavaScript köprüsü kullanılmadığı için ek keep kuralı gerekmez.
+# Paylaşım köprüsündeki @JavascriptInterface metotları korunur.
 
 -keepclassmembers class * {
     @android.webkit.JavascriptInterface <methods>;
