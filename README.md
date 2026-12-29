@@ -1,4 +1,4 @@
-# English Learn
+# 6 Dil
 
 Altı dil arasında çalışan çok dilli bir öğrenme sitesidir: Türkçe, İngilizce, Almanca, Arapça, Çince ve İspanyolca. Aynı ders içeriği hem sade bir web sitesinde hem de Android WebView uygulamasında kullanılır.
 
@@ -76,7 +76,7 @@ Her ünitede 24 kelime (her dilde iki örnek cümle), 15 kalıp cümle ve seçil
 
 ## PHP/MySQL API
 
-Canlı kurulum `https://gurcanhoca.com/englearn/` altındadır. `server/schema.sql` tabloları oluşturur. Gerçek bağlantı bilgileri `server/db.php.example` dosyasından kopyalanıp `public_html` dışındaki `englearn-config/db.php` içine yazılır. Gerçek şifre depoya eklenmez.
+Canlı kurulum `https://gurcanhoca.com/6dil/` altındadır. Eski `/englearn/` adresi `server/htaccess-englearn-redirect.example` ile yeni yola yönlendirilir. `server/schema.sql` tabloları oluşturur. Gerçek bağlantı bilgileri `server/db.php.example` dosyasından kopyalanıp `public_html` dışındaki `englearn-config/db.php` içine yazılır. Gerçek şifre depoya eklenmez.
 
 `server/htaccess.example` HTTPS yönlendirmesi, dizin listelemeyi kapatma ve `bootstrap.php` doğrudan erişimini engelleme kurallarını içerir. API; CSRF, kaynak kontrolü, oturum çerezi ve giriş denemesi sınırlaması kullanır.
 

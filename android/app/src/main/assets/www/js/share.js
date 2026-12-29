@@ -4,7 +4,7 @@
 
   var Dom = global.EngLearnDom;
   var I18n = global.EngLearnI18n;
-  var SITE = "https://gurcanhoca.com/englearn/";
+  var SITE = "https://gurcanhoca.com/6dil/";
   var THEMES = {
     teal: {
       grad: ["#0b7a70", "#14b8a6", "#d9f6ef"],
@@ -49,6 +49,7 @@
     size: "square",
     theme: "teal",
     blob: null,
+    rendering: null,
     lastFocus: null
   };
 
@@ -74,7 +75,7 @@
   function fileName() {
     var target = I18n ? I18n.target() : "en";
     var slug = safeName(state.payload && (state.payload.slug || state.payload.targetText));
-    return "englearn-" + target + "-" + slug + ".png";
+    return "6dil-" + target + "-" + slug + ".png";
   }
 
   function shareText() {
@@ -236,11 +237,11 @@
     ctx.fillStyle = theme.ink;
     ctx.font = "700 28px " + fontStack("en");
     ctx.textAlign = "left";
-    ctx.fillText("English Learn", cardX + 112, footerTop + 52);
+    ctx.fillText("6 Dil", cardX + 112, footerTop + 52);
     ctx.fillStyle = theme.muted;
-    ctx.font = "600 24px " + fontStack("en");
+    ctx.font = "700 28px " + fontStack("en");
     ctx.textAlign = "right";
-    ctx.fillText("gurcanhoca.com/englearn", cardX + cardW - 48, footerTop + 52);
+    ctx.fillText("gurcanhoca.com/6dil", cardX + cardW - 48, footerTop + 52);
 
     ctx.direction = targetLang === "ar" ? "rtl" : "ltr";
     main = fitBlock(ctx, payload.targetText, targetLang, contentW, mainStart, mainMin, sentenceCard ? (story ? 5 : 4) : (story ? 3 : 2), "700");
@@ -371,15 +372,18 @@
     var canvas = Dom.qs("#paylas-onizleme");
     var status = Dom.qs("#paylas-durum");
     if (!canvas || !state.payload) return Promise.resolve();
-    return Promise.all([fontsReady(), loadLogo()]).then(function () {
+    state.blob = null;
+    state.rendering = Promise.all([fontsReady(), loadLogo()]).then(function () {
       drawCard(canvas);
       return canvasBlob(canvas);
     }).then(function (blob) {
       state.blob = blob;
       if (status) status.textContent = "";
+      return blob;
     }).catch(function () {
       if (status) status.textContent = t("shareFailed");
     });
+    return state.rendering;
   }
 
   function downloadBlob(blob) {
@@ -533,7 +537,10 @@
     device.id = "paylas-cihaz";
     actions.appendChild(device);
     actions.appendChild(actionButton(t("shareDownload"), "btn-secondary", function () {
-      if (state.blob) downloadBlob(state.blob);
+      var pending = state.rendering || renderPreview();
+      pending.then(function () {
+        if (state.blob) downloadBlob(state.blob);
+      });
     }));
     actions.appendChild(intentButton("X", "x"));
     actions.appendChild(intentButton("Facebook", "facebook"));
@@ -565,12 +572,12 @@
     if (!state.blob) return;
     if (bridge) {
       blobToBase64(state.blob).then(function (base64) {
-        bridge.sharePng(base64, fileName(), "English Learn", shareText());
+        bridge.sharePng(base64, fileName(), "6 Dil", shareText());
       }).catch(function () { setStatus(t("shareFailed")); });
       return;
     }
     var file = new File([state.blob], fileName(), { type: "image/png" });
-    navigator.share({ files: [file], title: "English Learn", text: shareText() }).then(function () {
+    navigator.share({ files: [file], title: "6 Dil", text: shareText() }).then(function () {
       setStatus(t("shareShared"));
     }).catch(function () {});
   }

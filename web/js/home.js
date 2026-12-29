@@ -74,7 +74,7 @@
 
     if (next && start) {
       start.href = "flashcards.html?unit=" + encodeURIComponent(next.id);
-      start.textContent = t("nextUnit") + ": " + next.title;
+      start.textContent = t("startGo");
     }
   }
 

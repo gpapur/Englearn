@@ -9,7 +9,8 @@
 
   var STRINGS = {
     tr: {
-      brandSub: "Çok dilli öğrenme",
+      brandSub: "6 dilde kelime ve cümle öğren",
+      startGo: "Başla",
       skip: "İçeriğe geç",
       navHome: "Ana Sayfa", navLessons: "Dersler", navCards: "Kartlar", navQuiz: "Alıştırma", navProgress: "İlerleme",
       homeTitle: "Dile sakin ve düzenli bir başlangıç",
@@ -67,14 +68,15 @@
       shareDownloadFirst: "X, Facebook ve Threads görseli kendiliğinden eklemez. Önce görseli indirin.",
       shareInstagramHelp: "Görsel indirildi, Instagram'da yeni gönderi/hikaye olarak yükleyebilirsin.",
       shareCopied: "Panoya kopyalandı.", shareCopyFail: "Kopyalanamadı.", shareShared: "Paylaşım açıldı.", shareFailed: "Kart oluşturulamadı.",
-      shareText: "\"{word}\" = \"{meaning}\" — English Learn ile {lang} öğreniyorum",
+      shareText: "\"{word}\" = \"{meaning}\" — 6 Dil ile {lang} öğreniyorum gurcanhoca.com/6dil",
       langNames: { tr: "Türkçe", en: "İngilizce", de: "Almanca", ar: "Arapça", zh: "Çince", es: "İspanyolca" }
     }
   };
 
   function copyEn() {
     return {
-      brandSub: "Multilingual learning", skip: "Skip to content",
+      brandSub: "Learn words and sentences in 6 languages",
+      startGo: "Start", skip: "Skip to content",
       navHome: "Home", navLessons: "Lessons", navCards: "Cards", navQuiz: "Practice", navProgress: "Progress",
       homeTitle: "A calm, steady start in a new language",
       homeLead: "Choose the language you know and the language you want to learn. Cards, phrases and practice follow that pair.",
@@ -131,7 +133,7 @@
       shareDownloadFirst: "X, Facebook and Threads cannot attach the image. Download the image first.",
       shareInstagramHelp: "The image was downloaded. You can upload it on Instagram as a new post or story.",
       shareCopied: "Copied to the clipboard.", shareCopyFail: "Could not copy.", shareShared: "Share sheet opened.", shareFailed: "The card could not be created.",
-      shareText: "\"{word}\" = \"{meaning}\" — I'm learning {lang} with English Learn",
+      shareText: "\"{word}\" = \"{meaning}\" — I'm learning {lang} with 6 Dil gurcanhoca.com/6dil",
       langNames: { tr: "Turkish", en: "English", de: "German", ar: "Arabic", zh: "Chinese", es: "Spanish" }
     };
   }
@@ -314,7 +316,7 @@
     var src = source();
     document.documentElement.lang = htmlLang(src);
     document.documentElement.dir = isRtl(src) ? "rtl" : "ltr";
-    document.title = "English Learn";
+    document.title = "6 Dil";
     document.documentElement.classList.toggle("lang-ar", src === "ar");
     document.documentElement.classList.toggle("lang-zh", src === "zh");
     Array.prototype.forEach.call(document.querySelectorAll("[data-i18n]"), function (node) {

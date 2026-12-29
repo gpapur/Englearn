@@ -260,7 +260,7 @@
     if (global.EngLearnBoot && global.EngLearnBoot.asset) {
       return global.EngLearnBoot.asset(path, fresh);
     }
-    return path + "?v=20261229b" + (fresh ? "&r=" + Date.now() : "");
+    return path + "?v=20261229c" + (fresh ? "&r=" + Date.now() : "");
   }
 
   function loadScript(src) {

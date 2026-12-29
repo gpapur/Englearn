@@ -177,7 +177,7 @@ public class MainActivity extends AppCompatActivity {
     private String safeFileName(String raw) {
         String name = raw == null ? "" : raw.replaceAll("[^A-Za-z0-9._-]", "");
         if (!name.endsWith(".png") || name.length() < 5 || name.length() > 80) {
-            return "englearn-kart.png";
+            return "6dil-kart.png";
         }
         return name;
     }
@@ -230,10 +230,10 @@ public class MainActivity extends AppCompatActivity {
                     Intent send = new Intent(Intent.ACTION_SEND);
                     send.setType("image/png");
                     send.putExtra(Intent.EXTRA_STREAM, uri);
-                    send.putExtra(Intent.EXTRA_SUBJECT, title == null ? "English Learn" : title);
+                    send.putExtra(Intent.EXTRA_SUBJECT, title == null ? "6 Dil" : title);
                     send.putExtra(Intent.EXTRA_TEXT, text == null ? "" : text);
                     send.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
-                    startActivity(Intent.createChooser(send, title == null ? "English Learn" : title));
+                    startActivity(Intent.createChooser(send, title == null ? "6 Dil" : title));
                 } catch (Exception ignored) {
                     // Bozuk veri paylaşılmaz.
                 }

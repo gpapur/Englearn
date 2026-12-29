@@ -2,7 +2,7 @@
 (function (global) {
   "use strict";
 
-  var DEFAULT_VERSION = "20261229b";
+  var DEFAULT_VERSION = "20261229c";
   var WATCHDOG_MS = 45000;
   var OPTIONAL = /\/js\/(share|speech|i18n-extra)\.js|\/data\//;
 
@@ -131,7 +131,7 @@
   function fail(err) {
     stopWatchdog();
     if (global.console && console.error) {
-      console.error("English Learn: sayfa başlatılamadı:", err && err.message ? err.message : String(err));
+      console.error("6 Dil: sayfa başlatılamadı:", err && err.message ? err.message : String(err));
     }
     state = "failed";
     showError();

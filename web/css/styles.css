@@ -1,17 +1,23 @@
-/* English Learn — yerel stiller. Harici font veya CDN yok. */
+/* 6 Dil — yerel stiller. Harici font veya CDN yok. */
 
 :root {
-  --bg: #f4efe6;
-  --bg-deep: #e7dfd0;
-  --ink: #1c2b33;
-  --muted: #5b6b73;
-  --card: #fffdf8;
-  --line: #d9d0c1;
-  --teal: #0f6b63;
-  --teal-dark: #0a4d48;
-  --teal-soft: #d7efec;
-  --gold: #c4891a;
-  --gold-soft: #f6e6c4;
+  --bg: #f5f7fc;
+  --bg-deep: #e7ecf7;
+  --ink: #172033;
+  --muted: #4a5568;
+  --card: #ffffff;
+  --line: #d5dced;
+  --teal: #2f4fd0;
+  --teal-dark: #1e2a78;
+  --teal-soft: #e4e9ff;
+  --gold: #c2410c;
+  --gold-soft: #ffedd5;
+  --lang-tr: #c81e3a;
+  --lang-en: #1d4ed8;
+  --lang-de: #a16207;
+  --lang-ar: #0f766e;
+  --lang-zh: #be185d;
+  --lang-es: #c2410c;
   --danger: #a33b32;
   --danger-soft: #f6d9d6;
   --ok: #1f7a45;
@@ -51,8 +57,8 @@ html.lang-zh,
 body {
   font-family: var(--font);
   background:
-    radial-gradient(1200px 400px at 10% -10%, #fbe9c8 0%, transparent 55%),
-    radial-gradient(900px 360px at 110% 0%, #cfe8e4 0%, transparent 50%),
+    radial-gradient(900px 320px at 0% -10%, #dbe4ff 0%, transparent 55%),
+    radial-gradient(700px 280px at 100% 0%, #ffe4ef 0%, transparent 50%),
     var(--bg);
   color: var(--ink);
   line-height: 1.5;
@@ -156,6 +162,109 @@ a {
   padding: 22px 18px;
   margin-bottom: 16px;
 }
+
+.banner {
+  position: relative;
+  overflow: hidden;
+  border: 0;
+  border-radius: 28px;
+  padding: 28px 24px 24px;
+  color: #fff;
+  background: linear-gradient(135deg, #1e2a78 0%, #3b5bdb 48%, #be185d 100%);
+}
+
+.banner h1,
+.banner .lead,
+.banner .banner-slogan,
+.banner .hello-mix {
+  color: #fff;
+}
+
+.banner-brand {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  position: relative;
+  z-index: 1;
+}
+
+.banner-brand img {
+  width: 72px;
+  height: 72px;
+}
+
+.banner h1 {
+  margin: 0;
+  font-size: clamp(2rem, 5vw, 3.2rem);
+  letter-spacing: -0.03em;
+}
+
+.banner-slogan {
+  margin: 4px 0 0;
+  font-weight: 600;
+}
+
+.hello-mix {
+  position: relative;
+  z-index: 1;
+  margin: 16px 0 8px;
+  font-size: clamp(1rem, 2.4vw, 1.35rem);
+  font-weight: 700;
+}
+
+.banner .lang-picker,
+.banner .btn-row,
+.banner .lead {
+  position: relative;
+  z-index: 1;
+}
+
+.banner .lang-picker label,
+.banner .pair-arrow {
+  color: #fff;
+}
+
+.banner .btn-secondary {
+  background: #fff;
+  color: #1e2a78;
+}
+
+.banner-shapes {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.blob {
+  position: absolute;
+  border-radius: 50%;
+  opacity: 0.28;
+  animation: drift 12s ease-in-out infinite;
+}
+
+.blob-a { width: 180px; height: 180px; background: #e23d4a; top: -40px; inset-inline-end: -30px; }
+.blob-b { width: 140px; height: 140px; background: #f0b429; bottom: -30px; inset-inline-start: 20%; animation-delay: -4s; }
+.blob-c { width: 110px; height: 110px; background: #12b886; top: 40%; inset-inline-start: -20px; animation-delay: -7s; }
+
+@keyframes drift {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(10px); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .blob { animation: none; }
+}
+
+.unit-card {
+  border-inline-start: 6px solid var(--teal);
+}
+
+.unit-card:nth-child(6n+1) { border-inline-start-color: var(--lang-tr); }
+.unit-card:nth-child(6n+2) { border-inline-start-color: var(--lang-en); }
+.unit-card:nth-child(6n+3) { border-inline-start-color: var(--lang-de); }
+.unit-card:nth-child(6n+4) { border-inline-start-color: var(--lang-ar); }
+.unit-card:nth-child(6n+5) { border-inline-start-color: var(--lang-zh); }
+.unit-card:nth-child(6n+6) { border-inline-start-color: var(--lang-es); }
 
 .hero h1,
 .page-title {
